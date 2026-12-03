@@ -1,0 +1,52 @@
+/* Tokens CSS · Brandbook ID v1.0 (seção 09) */
+:root {
+  /* Cores · Isa (azul) */
+  --id-azul:        #18334B;
+  --id-azul-noite:  #0F2131;
+  /* Cores · Duda (verde) */
+  --id-verde:       #566746;
+  --id-floresta:    #2B3524;
+  /* Cor · ID */
+  --id-offwhite:    #F7F6F2;
+
+  /* Semânticos */
+  --color-bg:          var(--id-offwhite);
+  --color-bg-dark:     var(--id-azul-noite);
+  --color-text:        var(--id-azul-noite);
+  --color-heading:     var(--id-azul);
+  --color-accent:      var(--id-verde);
+  --color-on-dark:     var(--id-offwhite);
+  --color-border:      rgba(15, 33, 49, .12);
+  --color-muted:       color-mix(in srgb, var(--id-azul-noite) 68%, var(--id-offwhite));
+  --color-surface:     color-mix(in srgb, var(--id-offwhite) 96%, var(--id-azul));
+
+  /* Tipografia */
+  --font-heading: 'Playfair Display', Georgia, serif;   /* Regular; trecho de destaque em Italic */
+  --font-body:    'Montserrat', system-ui, sans-serif;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+  --tracking-title: -0.087em; /* Canva: -87 */
+  --leading-title:  0.87;     /* Canva: 0,87 */
+  --tracking-body:  0;
+  --leading-body:   1.4;
+  --fs-h1: 64px; --fs-h2: 44px; --fs-h3: 28px; --fs-sub: 20px; --fs-body: 16px; --fs-caption: 13px; --fs-label: 11px;
+
+  /* Espaçamento · base 4px */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px; --space-24: 96px;
+
+  /* Raios */
+  --radius-sm: 8px;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --container: 1200px;
+  --gutter: 24px;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --fs-h1: 40px; --fs-h2: 32px; --fs-h3: 24px; --fs-sub: 18px; --fs-body: 15px; --fs-caption: 12px;
+    --gutter: 16px;
+  }
+}
