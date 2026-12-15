@@ -1,18 +1,11 @@
-// Páginas do site. Também é lido pelo vite.config.js, que gera um HTML por página no build.
+// Páginas do site. A opção HOME sempre retorna à página inicial.
 export const rotas = [
   {
     path: '',
-    nome: 'Início',
-    resumo: 'Voltar ao começo',
+    nome: 'HOME',
+    resumo: 'Voltar à página inicial',
     titulo: 'ID · Agência Identidade',
     descricao: 'Agência de social media e audiovisual de Sorocaba. A gente entende o seu negócio antes de postar.',
-  },
-  {
-    path: 'para-quem',
-    nome: 'Para quem',
-    resumo: 'Veja se a ID combina com o seu negócio',
-    titulo: 'Para quem é · ID Agência Identidade',
-    descricao: 'Para médicos, escolas, escritórios de arquitetura, lojas e marcas próprias que querem crescer com intenção.',
   },
   {
     path: 'servicos',
