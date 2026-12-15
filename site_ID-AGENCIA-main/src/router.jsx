@@ -5,7 +5,7 @@ import { rotas } from './routes.js';
 const BASE = import.meta.env.BASE_URL;
 
 // Endereços do site antigo, de uma página só (#servicos), continuam funcionando
-const ancoras = { '#servicos': 'servicos', '#jornada': 'jornada', '#cases': 'cases', '#sobre': 'sobre', '#contato': 'contato', '#para-quem': 'para-quem' };
+const ancoras = { '#servicos': 'servicos', '#jornada': 'jornada', '#cases': 'cases', '#sobre': 'sobre', '#contato': 'contato', };
 if (ancoras[window.location.hash]) {
   window.history.replaceState(null, '', `${BASE}${ancoras[window.location.hash]}/`);
 }
