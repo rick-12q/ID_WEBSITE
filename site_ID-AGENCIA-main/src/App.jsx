@@ -6,7 +6,6 @@ import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import Jornada from './components/Jornada.jsx';
 import Portfolio from './components/Portfolio.jsx';
-import Publico from './components/Publico.jsx';
 import Servicos from './components/Servicos.jsx';
 import Sobre from './components/Sobre.jsx';
 import Stage from './components/Stage.jsx';
@@ -17,7 +16,6 @@ import { cenaEtapa, cenas, irPara, semMovimento } from './stage.js';
 
 const paginas = {
   '': Hero,
-  'para-quem': Publico,
   servicos: Servicos,
   jornada: Jornada,
   cases: Portfolio,
@@ -33,12 +31,10 @@ export default function App() {
   const primeira = useRef(true);
   const saindo = path !== visivel;
 
-  // Endereço que não existe volta para o início
   useEffect(() => {
     if (!(endereco in paginas)) navegar('');
   }, [endereco]);
 
-  // A câmera sai na hora; o conteúdo troca logo depois
   useEffect(() => {
     const cena = path === 'jornada' ? cenaEtapa(0, jornada.etapas.length) : cenas[path];
     irPara(cena);
@@ -67,9 +63,7 @@ export default function App() {
 
   return (
     <>
-      <a className="skip" href="#conteudo">
-        Pular para o conteúdo
-      </a>
+      <a className="skip" href="#conteudo">Pular para o conteúdo</a>
       <Stage />
       <Header path={path} menu={menu} setMenu={setMenu} />
       <main id="conteudo" className={`pagina pagina-${visivel || 'inicio'} ${saindo ? 'is-saindo' : ''}`} key={visivel} inert={menu ? '' : undefined}>
