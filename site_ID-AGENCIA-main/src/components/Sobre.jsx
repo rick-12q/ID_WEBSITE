@@ -1,61 +1,56 @@
+import { useEffect, useState } from 'react';
 import { sobre } from '../content.js';
-import { Monogram } from './Logo.jsx';
-import { Label, Photo, Reveal, Title } from './ui.jsx';
+import { cenas, irPara } from '../stage.js';
+import { Title } from './ui.jsx';
+
+const base = cenas.sobre;
+// Escolher uma sócia aproxima a letra dela e apaga a outra no fundo
+const foco = {
+  I: { ...base, d: '#E9EDD6', x: 459, y: 640, h: 620, ax: 0.5, ay: 0.45, m: { x: 459, y: 640, h: 1250, ax: 0.5, ay: 0.3 } },
+  d: { ...base, I: '#E0EAF4', x: 700, y: 620, h: 620, ax: 0.5, ay: 0.45, m: { x: 690, y: 620, h: 1250, ax: 0.5, ay: 0.3 } },
+};
 
 export default function Sobre() {
+  const [letra, setLetra] = useState(null);
+  const [mexeu, setMexeu] = useState(false);
+
+  useEffect(() => {
+    if (mexeu) irPara(letra ? foco[letra] : base, { ms: 900, recuo: 0.04 });
+  }, [letra, mexeu]);
+
   return (
-    <section className="section section-soft" id="sobre">
-      <div className="container">
-        <div className="sobre-intro">
-          <Reveal className="sobre-copy">
-            <Label>{sobre.label}</Label>
-            <Title text={sobre.titulo} />
-            {sobre.historia.map((p) => (
-              <p key={p.slice(0, 20)} className="sobre-p">
-                {p}
-              </p>
-            ))}
-          </Reveal>
+    <div className="sobre">
+      <Title text={sobre.titulo} className="title-m" />
 
-          <Reveal className="sobre-logo" delay={120}>
-            <Monogram height={220} title="ID: o I azul da Isa e o d verde da Duda" />
-            <div className="sobre-legenda">
-              <span className="sobre-legenda-i">I · Isa</span>
-              <span className="sobre-legenda-d">d · Duda</span>
-            </div>
-          </Reveal>
-        </div>
-
-        <div className="socias">
-          {sobre.socias.map((s, i) => (
-            <Reveal as="article" key={s.apelido} className={`socia socia-${s.cor}`} delay={i * 120}>
-              <Photo src={s.foto} alt={s.nome} tone={s.cor} caption={`Foto · ${s.apelido}`} className="socia-foto" />
-              <div className="socia-body">
-                <h3 className="socia-nome">
-                  <em>{s.apelido}</em>
-                </h3>
-                <span className="label">{s.nome}</span>
-                <p>{s.bio}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-
-        <div className="crencas">
-          <Reveal>
-            <Title as="h3" text={sobre.crencasTitulo} />
-          </Reveal>
-          <ol className="crencas-list">
-            {sobre.crencas.map((c, i) => (
-              <Reveal as="li" key={c.nome} delay={i * 60}>
-                <span className="crenca-num">{String(i + 1).padStart(2, '0')}</span>
-                <strong>{c.nome}</strong>
-                <span>{c.texto}</span>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
+      <div className="socias">
+        {sobre.socias.map((s) => {
+          const ativa = letra === s.letra;
+          return (
+            <article key={s.letra} className={`socia socia-${s.letra} ${ativa ? 'is-ativa' : ''} ${letra && !ativa ? 'is-apagada' : ''}`}>
+              {s.foto && <img src={import.meta.env.BASE_URL + s.foto} alt={s.nome} loading="lazy" />}
+              <h2>
+                <button
+                  aria-pressed={ativa}
+                  onClick={() => {
+                    setMexeu(true);
+                    setLetra(ativa ? null : s.letra);
+                  }}
+                >
+                  {s.apelido}
+                </button>
+              </h2>
+              <p className="socia-nome">{s.nome}</p>
+              <p>{s.bio}</p>
+            </article>
+          );
+        })}
       </div>
-    </section>
+
+      <ul className="crencas entra">
+        {sobre.crencas.map((c) => (
+          <li key={c}>{c}</li>
+        ))}
+      </ul>
+    </div>
   );
 }

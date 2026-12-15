@@ -1,90 +1,71 @@
-import { useState } from 'react';
-import { portfolio } from '../content.js';
-import { Icon, Label, Photo, Reveal, Tag, Title } from './ui.jsx';
+import { useEffect, useRef } from 'react';
+import { contato, linkInstagram, portfolio } from '../content.js';
+import { semMovimento } from '../stage.js';
+import Depoimentos from './Depoimentos.jsx';
+import { Button, externo, Title } from './ui.jsx';
 
-export default function Portfolio() {
-  const [aba, setAba] = useState(0);
-  const { destaque } = portfolio;
-  const galeria = portfolio.galerias[aba];
+// O alcance cresce de 2,7 para 30 mil, e a letra cresce junto
+function Alcance({ antes, depois }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (semMovimento()) return;
+    const el = ref.current;
+    const num = el.firstChild;
+    let raf;
+    const t0 = performance.now() + 450;
+    const passo = (t) => {
+      const p = Math.max(0, Math.min(1, (t - t0) / 1500));
+      const e = 1 - (1 - p) ** 4;
+      const v = antes + (depois - antes) * e;
+      num.textContent = p < 1 ? (v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v)) : `+${depois}`;
+      el.style.transform = `scale(${0.3 + 0.7 * e})`;
+      if (p < 1) raf = requestAnimationFrame(passo);
+    };
+    raf = requestAnimationFrame(passo);
+    return () => cancelAnimationFrame(raf);
+  }, [antes, depois]);
 
   return (
-    <section className="section" id="cases">
-      <div className="container">
-        <Reveal className="section-head">
-          <Label>{portfolio.label}</Label>
-          <Title text={portfolio.titulo} />
-        </Reveal>
+    <p className="alcance">
+      <span className="so-leitor">Mais de {depois} mil</span>
+      <span ref={ref} aria-hidden="true">
+        <b>+{depois}</b> mil
+      </span>
+    </p>
+  );
+}
 
-        <Reveal className="destaque">
-          <span className="label label-on-dark">{destaque.label}</span>
-          <div className="destaque-nums">
-            <span className="destaque-antes">{destaque.antes}</span>
-            <Icon name="arrow" size={32} />
-            <span className="destaque-depois">{destaque.depois}</span>
-          </div>
-          <p>{destaque.legenda}</p>
-        </Reveal>
+export default function Portfolio() {
+  const { destaque, cases, design } = portfolio;
+  return (
+    <div className="cases">
+      <div className="cases-numero">
+        <Title text={portfolio.titulo} className="title-s" />
+        <Alcance {...destaque} />
+        <p className="entra">{destaque.legenda}</p>
+      </div>
 
-        <div className="cases">
-          {portfolio.cases.map((c, i) => (
-            <Reveal as="article" key={c.cliente} className="case card" delay={(i % 2) * 100}>
-              <div className="case-head">
-                <Tag variant="neutral">{c.segmento}</Tag>
-                {c.tempo && <span className="case-tempo">{c.tempo}</span>}
-              </div>
-              <h3 className="card-title">{c.cliente}</h3>
-              <dl className="case-flow">
-                {c.desafio && (
-                  <div>
-                    <dt>Desafio</dt>
-                    <dd>{c.desafio}</dd>
-                  </div>
-                )}
-                {c.feito && (
-                  <div>
-                    <dt>O que fizemos</dt>
-                    <dd>{c.feito}</dd>
-                  </div>
-                )}
-                {c.resultado && (
-                  <div>
-                    <dt>Resultado</dt>
-                    <dd>{c.resultado}</dd>
-                  </div>
-                )}
-              </dl>
-            </Reveal>
+      <div className="cases-lista entra">
+        <ul>
+          {cases.map((c) => (
+            <li key={c.cliente}>
+              <h2>{c.cliente}</h2>
+              <p>
+                <strong>{c.segmento}.</strong> {c.texto}
+              </p>
+            </li>
           ))}
-        </div>
-
-        <div className="galeria">
-          <div className="galeria-tabs" role="tablist" aria-label="Galerias">
-            {portfolio.galerias.map((g, i) => (
-              <button
-                key={g.nome}
-                role="tab"
-                aria-selected={aba === i}
-                className={`galeria-tab ${aba === i ? 'is-active' : ''}`}
-                onClick={() => setAba(i)}
-              >
-                {g.nome}
-              </button>
-            ))}
-          </div>
-          <p className="galeria-desc">{galeria.descricao}</p>
-          <div className={`galeria-grid galeria-${aba === 0 ? 'video' : 'design'}`} role="tabpanel">
-            {galeria.itens.map((item, i) => (
-              <Photo key={item} tone={i % 2 ? 'verde' : 'azul'} caption={item} className="galeria-item">
-                {aba === 0 && (
-                  <span className="galeria-play" aria-hidden="true">
-                    <Icon name="play" size={18} />
-                  </span>
-                )}
-              </Photo>
-            ))}
-          </div>
+        </ul>
+        <div className="cases-design">
+          <h2>{design.titulo}</h2>
+          <p>{design.itens.join(', ')}.</p>
+          <Button href={linkInstagram} icon="instagram" variant="linha" className="btn-p" {...externo}>
+            Ver trabalhos no @{contato.instagram}
+          </Button>
         </div>
       </div>
-    </section>
+      <Depoimentos />
+    </div>
   );
 }

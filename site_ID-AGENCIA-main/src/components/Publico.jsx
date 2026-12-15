@@ -1,31 +1,25 @@
 import { publico } from '../content.js';
-import { Label, Reveal, Rich, Title } from './ui.jsx';
+import { Link } from '../router.jsx';
+import { Icon, Title } from './ui.jsx';
 
-// §2 Público-alvo + o diferencial da ID (§1)
+// Cada segmento leva ao contato com a opção já marcada
 export default function Publico() {
   return (
-    <section className="section publico" id="para-quem">
-      <div className="container publico-grid">
-        <Reveal className="publico-main">
-          <Label>{publico.label}</Label>
-          <Title text={publico.titulo} />
-          <p className="publico-texto">{publico.texto}</p>
-          <ul className="publico-segmentos">
-            {publico.segmentos.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
-          <p className="publico-fecho">{publico.fecho}</p>
-        </Reveal>
-
-        <Reveal className="publico-diferencial" delay={120}>
-          <Label>{publico.diferencialLabel}</Label>
-          <p>{publico.diferencial}</p>
-          <p className="publico-tempo">
-            <Rich text={publico.tempo} />
-          </p>
-        </Reveal>
+    <div className="publico">
+      <div className="publico-topo">
+        <Title text={publico.titulo} className="title-m" />
+        <p className="entra">{publico.texto}</p>
       </div>
-    </section>
+      <ul className="segmentos">
+        {publico.segmentos.map((s, i) => (
+          <li key={s.nome} style={{ '--i': i }}>
+            <Link to="contato" query={`?segmento=${encodeURIComponent(s.segmento)}`} aria-label={`${s.nome}: falar com a ID`}>
+              <span>{s.nome}</span>
+              <Icon name="estrela" size={28} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
