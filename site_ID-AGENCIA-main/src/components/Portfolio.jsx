@@ -45,18 +45,20 @@ function Alcance({ antes, depois }) {
 
 export default function Portfolio() {
   const { destaque, cases, design } = portfolio;
-  const faixa = [...fotosCases, ...fotosCases];
+  // A faixa aparece quando houver imagem de cliente em IMAGENS/cases
+  const comFoto = fotosCases.filter(([, arquivo]) => imagensCases[arquivo]);
+  const faixa = Array.from({ length: Math.max(2, Math.ceil(8 / (comFoto.length || 1) / 2) * 2) }, () => comFoto).flat();
   return (
     <div className="tela cases">
-      <div className="cases-fotos" aria-hidden="true">
+      {comFoto.length > 0 && <div className="cases-fotos" aria-hidden="true">
         <div className="cases-fotos-trilho">
-          {faixa.map(([nome, arquivo], i) => (
+          {faixa.map(([, arquivo], i) => (
             <div className="case-foto" key={`${arquivo}-${i}`}>
-              {imagensCases[arquivo] ? <img src={imagensCases[arquivo]} alt="" /> : <span>{nome}</span>}
+              <img src={imagensCases[arquivo]} alt="" />
             </div>
           ))}
         </div>
-      </div>
+      </div>}
       <div className="cases-numero">
         <Title text={portfolio.titulo} className="title-s" />
         <Alcance {...destaque} />
@@ -67,7 +69,7 @@ export default function Portfolio() {
           {cases.map((c) => (
             <li key={c.cliente}>
               <h2>{c.cliente}</h2>
-              <p><strong>{c.segmento}.</strong> {c.texto}</p>
+              <p>{c.segmento}. {c.texto}</p>
             </li>
           ))}
         </ul>

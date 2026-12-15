@@ -38,7 +38,7 @@ export default function Header({ path, menu, setMenu }) {
   }, [menu, setMenu]);
 
   return (
-    <header className={`topo ${rolou ? 'is-rolado' : ''} ${menu ? 'is-menu' : ''}`}>
+    <header className={`topo ${rolou ? 'is-rolado' : ''} ${menu ? 'is-menu' : ''} ${path === '' ? 'is-solido' : ''}`}>
       <div className="topo-barra">
         <Link to="" className="topo-logo" aria-label="ID, página inicial" onClick={() => setMenu(false)}>
           <Monogram height={48} onDark={claro} />
@@ -78,7 +78,7 @@ export default function Header({ path, menu, setMenu }) {
             aria-current={path === r.path ? 'page' : undefined}
             onClick={() => setMenu(false)}
           >
-            <strong>{r.nome}</strong>
+            <b>{r.nome}</b>
             <span>{r.resumo}</span>
           </Link>
         ))}

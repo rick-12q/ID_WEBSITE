@@ -45,8 +45,7 @@ export default function App() {
     const raiz = document.documentElement;
     raiz.style.setProperty('--bg', cena.bg);
     raiz.style.setProperty('--ink', cena.ink);
-    raiz.style.setProperty('--azul', cena.I);
-    raiz.style.setProperty('--verde', cena.d);
+    raiz.style.setProperty('--destaque', cena.destaque);
     raiz.style.colorScheme = cena.ink === '#F7F6F2' ? 'dark' : 'light';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', cena.bg);
     document.title = rotas.find((r) => r.path === path).titulo;

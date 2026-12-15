@@ -1,22 +1,30 @@
 import { createElement, useEffect, useRef, useState } from 'react';
 import { monoD, monoI } from './logoPaths.js';
 
-// Título da página: cada palavra se estica até a largura final ao entrar
+// Título: cada palavra sobe e se abre ao entrar. O trecho entre *asteriscos* vira o itálico da marca.
 export function Title({ as = 'h1', text, className = '', ...rest }) {
   const foco = as === 'h1' ? { tabIndex: -1, 'data-foco': '' } : {};
+  let destaque = false;
   return createElement(
     as,
     { className: `title ${className}`, ...foco, ...rest },
-    text.split(' ').flatMap((p, i) => [
-      i ? ' ' : '',
-      <span className="palavra" key={i}>
-        <span style={{ '--i': i }}>{p}</span>
-      </span>,
-    ])
+    text.split(' ').flatMap((p, i) => {
+      if (p.startsWith('*')) destaque = true;
+      const marca = destaque;
+      if (p.endsWith('*')) destaque = false;
+      return [
+        i ? ' ' : '',
+        <span className="palavra" key={i}>
+          <span className={marca ? 'destaque' : undefined} style={{ '--i': i }}>
+            {p.replaceAll('*', '')}
+          </span>
+        </span>,
+      ];
+    })
   );
 }
 
-// Botão com a silhueta do "d": bojo de um lado, haste do outro. No hover, vira.
+// Botão em pílula, como no brandbook
 export function Button({ as: Tag, variant = 'cheio', href, icon, children, className = '', ...rest }) {
   const El = Tag ?? (href ? 'a' : 'button');
   return (
@@ -47,7 +55,7 @@ export function Secao({ className = '', children, ...rest }) {
 }
 
 // Fotos em src/assets/fotos entram pelo nome do arquivo (isa.jpg, duda.png...). Sem foto, a moldura mostra a letra.
-const fotos = Object.fromEntries(
+export const fotos = Object.fromEntries(
   Object.entries(import.meta.glob('../assets/fotos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true, query: '?url', import: 'default' })).map(
     ([caminho, url]) => [caminho.split('/').pop().split('.')[0].toLowerCase(), url]
   )
@@ -71,6 +79,8 @@ export function Foto({ arquivo, alt, letra }) {
 const tracos = {
   anterior: <path d="M19 12H5M11 6l-6 6 6 6" />,
   baixo: <path d="M12 5v14M6 13l6 6 6-6" />,
+  pausa: <path d="M9 5v14M15 5v14" />,
+  tocar: <path d="M8 5l11 7-11 7z" />,
   proximo: <path d="M5 12h14M13 6l6 6-6 6" />,
 };
 const cheios = {
@@ -94,7 +104,7 @@ export function Icon({ name, size = 20 }) {
       viewBox="0 0 24 24"
       aria-hidden="true"
       {...(traco
-        ? { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }
+        ? { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }
         : { fill: 'currentColor' })}
     >
       {traco ?? cheios[name]}

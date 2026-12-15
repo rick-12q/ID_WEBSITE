@@ -1,0 +1,7 @@
+# Carrossel da página inicial
+
+Toda imagem desta pasta (JPG, PNG ou WEBP) entra no carrossel, em ordem alfabética: use números no começo do nome (`1-`, `2-`...).
+
+- Formato em pé, 4:5, com pelo menos 1400 px de largura e até 200 KB.
+- O brandbook pede foto real, com cor fiel. Nada de banco de imagem.
+- O ponto que não pode ser cortado é ajustado em `enquadramento`, no arquivo `src/components/Hero.jsx`.

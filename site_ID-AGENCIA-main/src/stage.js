@@ -4,20 +4,28 @@
 import { monoD, monoI } from './components/logoPaths.js';
 import { traco } from './traco.js';
 
-const azul = { noite: '#0F2131', marca: '#18334B', vivo: '#2A5C8C', medio: '#7FB2E8', ceu: '#BFD9F4' };
-const verde = { floresta: '#2B3524', fundo: '#414F35', marca: '#566746', vivo: '#587229', medio: '#9DB65F', broto: '#C2D291', claro: '#DFE7C6' };
-const papel = '#F7F6F2';
+// Cores do brandbook v1.0. Os tons suaves são azul e verde com transparência sobre o off-white, nunca uma cor nova.
+const AZUL = '#18334B';
+const NOITE = '#0F2131';
+const VERDE = '#566746';
+const FLORESTA = '#2B3524';
+const PAPEL = '#F7F6F2';
+const sobre = (cor, fundo, alfa) =>
+  '#' + [1, 3, 5].map((i) => Math.round(parseInt(cor.slice(i, i + 2), 16) * alfa + parseInt(fundo.slice(i, i + 2), 16) * (1 - alfa)).toString(16).padStart(2, '0')).join('');
+const suaves = { I: sobre(AZUL, PAPEL, 0.1), d: sobre(VERDE, PAPEL, 0.16) };
+const claro = { bg: PAPEL, ...suaves, ink: NOITE, destaque: VERDE };
+const escuro = { ink: PAPEL, destaque: PAPEL };
 
 // x, y: ponto do logo em foco · h: quanto do logo cabe na altura da tela · ax, ay: onde o foco cai na tela
 // m: enquadramento para tela em pé. A cor do texto (ink) passa de 4,5:1 sobre fundo, I e d.
 export const cenas = {
-  '': { bg: azul.ceu, I: azul.medio, d: verde.medio, ink: azul.noite, x: 640, y: 660, h: 800, ax: 0.76, ay: 0.46, m: { x: 630, y: 690, h: 1640, ax: 0.55, ay: 0.3 } },
-  'para-quem': { bg: verde.marca, I: verde.floresta, d: verde.fundo, ink: papel, x: 480, y: 900, h: 330, ax: 0.66, ay: 0.5, m: { x: 470, y: 900, h: 620, ax: 0.6, ay: 0.4 } },
-  servicos: { bg: papel, I: azul.ceu, d: verde.claro, ink: azul.noite, x: 700, y: 560, h: 520, ax: 0.2, ay: 0.5, m: { x: 700, y: 560, h: 900, ax: 0.5, ay: 0.4 } },
-  jornada: { bg: azul.noite, I: azul.marca, d: verde.vivo, ink: papel, x: 630, y: 690, h: 400, ax: 0.66, ay: 0.4, m: { x: 630, y: 690, h: 700, ax: 0.5, ay: 0.34 } },
-  cases: { bg: verde.broto, I: azul.medio, d: verde.medio, ink: azul.noite, x: 800, y: 420, h: 360, ax: 0.34, ay: 0.52, m: { x: 800, y: 420, h: 640, ax: 0.5, ay: 0.3 } },
-  sobre: { bg: papel, I: azul.medio, d: verde.medio, ink: azul.noite, x: 630, y: 690, h: 900, ax: 0.75, ay: 0.52, m: { x: 630, y: 690, h: 1900, ax: 0.5, ay: 0.3 } },
-  contato: { bg: azul.marca, I: azul.vivo, d: verde.vivo, ink: papel, x: 735, y: 945, h: 420, ax: 0.42, ay: 0.3, m: { x: 720, y: 960, h: 620, ax: 0.7, ay: 0.16 } },
+  '': { ...claro, x: 640, y: 660, h: 800, ax: 0.5, ay: 0.5, m: { x: 630, y: 690, h: 1500, ax: 0.5, ay: 0.5 } },
+  'para-quem': { ...escuro, bg: VERDE, I: sobre(FLORESTA, VERDE, 0.3), d: sobre(FLORESTA, VERDE, 0.16), x: 480, y: 900, h: 420, ax: 0.6, ay: 0.5, m: { x: 470, y: 900, h: 720, ax: 0.6, ay: 0.4 } },
+  servicos: { ...claro, x: 700, y: 560, h: 520, ax: 0.2, ay: 0.5, m: { x: 700, y: 560, h: 900, ax: 0.5, ay: 0.4 } },
+  jornada: { ...escuro, bg: NOITE, I: AZUL, d: VERDE, x: 630, y: 690, h: 400, ax: 0.66, ay: 0.4, m: { x: 630, y: 690, h: 700, ax: 0.5, ay: 0.34 } },
+  cases: { ...claro, x: 800, y: 420, h: 360, ax: 0.34, ay: 0.52, m: { x: 800, y: 420, h: 640, ax: 0.5, ay: 0.3 } },
+  sobre: { ...claro, I: AZUL, d: VERDE, x: 630, y: 690, h: 960, ax: 0.78, ay: 0.52, m: { ...suaves, x: 630, y: 690, h: 1500, ax: 0.5, ay: 0.34 } },
+  contato: { ...escuro, bg: AZUL, I: sobre(NOITE, AZUL, 0.45), d: sobre(VERDE, AZUL, 0.5), x: 735, y: 945, h: 420, ax: 0.42, ay: 0.3, m: { x: 720, y: 960, h: 620, ax: 0.7, ay: 0.16 } },
 };
 
 const CORES = ['bg', 'I', 'd'];
@@ -76,7 +84,7 @@ const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 
 const resolver = (c) => {
   const q = h > w ? { ...c, ...c.m } : c;
-  return { x: q.x, y: q.y, s: h / q.h, ax: q.ax, ay: q.ay, escrita: c.escrita ?? 1, queda: 0, bg: rgb(c.bg), I: rgb(c.I), d: rgb(c.d) };
+  return { x: q.x, y: q.y, s: h / q.h, ax: q.ax, ay: q.ay, escrita: c.escrita ?? 1, queda: 0, bg: rgb(q.bg), I: rgb(q.I), d: rgb(q.d) };
 };
 
 function desenhar() {

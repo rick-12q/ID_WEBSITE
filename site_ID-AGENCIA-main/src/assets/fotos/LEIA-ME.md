@@ -1,9 +1,7 @@
-# Fotos da Isa e da Duda
+# Fotos da ID
 
-Coloque aqui:
+- `isa` e `duda`: retratos da página "Quem somos" (em pé, 4:5)
+- `dupla`: página inicial
+- `equipe`: página "Para quem" (deitada)
 
-- `isa.jpg`
-- `duda.jpg`
-
-Elas entram sozinhas na página "Quem somos". Também vale `.png` ou `.webp`.
-Melhor formato: em pé, 4:5 (por exemplo, 1200 x 1500 px), com até 500 KB.
+Para trocar, envie outro arquivo com o mesmo nome (JPG, PNG ou WEBP) e apague o antigo.

@@ -13,7 +13,7 @@ export default function Fecho({ path }) {
         <Link className="seguinte" to={seguinte.path}>
           <span>
             <small>Próxima página</small>
-            <strong>{seguinte.nome}</strong>
+            <b>{seguinte.nome}</b>
             <span>{seguinte.resumo}</span>
           </span>
           <Icon name="proximo" size={40} />

@@ -1,4 +1,5 @@
 // Todo o texto do site mora aqui.
+// Nos títulos, *asteriscos* marcam o trecho em itálico verde do brandbook: um por título, nunca o título inteiro.
 
 export const contato = {
   whatsapp: '5515992463732', // DDI + DDD + número, só dígitos
@@ -12,74 +13,41 @@ export const linkWhatsApp = (mensagem = 'Oi, ID! Vim pelo site e quero conversar
   `https://wa.me/${contato.whatsapp}?text=${encodeURIComponent(mensagem)}`;
 
 export const hero = {
-  titulo: 'A gente entende o seu negócio antes de postar.',
+  titulo: 'A gente *entende* o seu negócio antes de postar.',
   subtitulo: 'Social media e audiovisual em Sorocaba. Algumas horinhas para um mês inteiro de conteúdo.',
   cta: 'Conversar no WhatsApp',
   ctaSecundario: 'Ver serviços',
 };
 
 export const inicio = {
-  titulo: 'A gente estuda negócios para falar de negócios.',
+  titulo: 'A gente *estuda* negócios para falar de negócios.',
   texto:
     'A ID é uma agência de social media e audiovisual fundada pela Isa e pela Duda. Primeiro a gente entende como a sua empresa funciona, quem compra de você e onde você quer chegar. Depois, leva essa essência para as redes.',
-  guia: 'O que você quer saber?',
 };
 
 // Bloco final de todas as páginas
 export const fecho = {
-  titulo: 'Vamos conversar?',
+  titulo: 'Vamos *conversar?*',
   texto: 'Conte o seu momento. A gente indica o plano que faz sentido para você.',
 };
 
 export const publico = {
-  titulo: 'Para quem é dono do próprio negócio.',
+  titulo: 'Para quem é dono do *próprio* negócio.',
   texto:
     'Para negócios que querem marcar presença nas redes, mas não têm tempo para cuidar de tudo.',
-  segmentosTitulo: 'Com quem a gente trabalha',
+  segmentosTitulo: 'Escolha o seu *segmento*',
   // "segmento" é a opção que já chega marcada no formulário de contato
   segmentos: [
-    {
-      nome: 'Médicos',
-      segmento: 'Saúde',
-      texto: 'Conteúdo claro e profissional para aproximar pacientes.',
-    },
-    {
-      nome: 'Escolas',
-      segmento: 'Educação',
-      texto: 'Mostramos a rotina, os projetos e as histórias da escola.',
-    },
-    {
-      nome: 'Escritórios de arquitetura',
-      segmento: 'Arquitetura',
-      texto: 'Valorizamos os projetos e as escolhas por trás de cada ambiente.',
-    },
-    {
-      nome: 'Lojas',
-      segmento: 'Loja',
-      texto: 'Produtos, lançamentos e novidades com presença constante.',
-    },
-    {
-      nome: 'Marcas próprias',
-      segmento: 'Marca própria',
-      texto: 'Sua marca com identidade, voz e constância.',
-    },
-  ],
-  sinaisTitulo: 'A ID é para você se:',
-  sinais: [
-    'Você já entrega excelência no que faz.',
-    'Sabe que precisa estar nas redes.',
-    'Não tem tempo, estrutura ou jeito para produzir.',
-    'Quer crescer com intenção, sem postar por postar.',
-  ],
-  diferencialTitulo: 'O que muda com a gente',
-  diferencial: [
-    'O posicionamento está em tudo o que a gente faz. Ele não é um serviço à parte, é o jeito ID de trabalhar. A gente escuta, entende o negócio e traduz isso em conteúdo com a sua voz.',
-    'E a gente vende tempo: um mês inteiro de conteúdo sai de algumas horas de gravação.',
+    { nome: 'Médicos', segmento: 'Saúde' },
+    { nome: 'Escolas', segmento: 'Educação' },
+    { nome: 'Escritórios de arquitetura', segmento: 'Arquitetura' },
+    { nome: 'Lojas', segmento: 'Loja' },
+    { nome: 'Marcas próprias', segmento: 'Marca própria' },
   ],
 };
 
 export const servicos = {
-  titulo: 'Tudo começa por entender o seu negócio.',
+  titulo: 'Tudo começa por *entender* o seu negócio.',
   texto: 'Escolha o que mais parece com você e a gente mostra o serviço certo.',
   // Atalhos: cada frase abre um serviço da lista (pelo nome)
   atalhos: [
@@ -111,12 +79,12 @@ export const servicos = {
     { nome: 'Storymaker', texto: 'Cobertura em tempo real de eventos, ações e lançamentos.' },
     { nome: 'Identidade visual', texto: 'Identidades visuais e artes sob medida.' },
   ],
-  notaTitulo: 'E o tráfego pago?',
+  notaTitulo: 'E o tráfego *pago?*',
   nota: 'Quando faz sentido para a estratégia, integramos tráfego pago com parceiros especialistas.',
 };
 
 export const jornada = {
-  titulo: 'Jornada ID',
+  titulo: 'Jornada *ID*',
   texto: 'Todo projeto segue o mesmo caminho: entender o negócio primeiro e comunicar depois. São 8 etapas.',
   resumoTitulo: 'O caminho completo',
   fechamento: 'Fundação, clareza, estratégia, execução e autoridade. Uma camada de cada vez, de dentro para fora.',
@@ -135,7 +103,7 @@ export const jornada = {
 // Nota interna: peçam autorização a cada cliente antes de usar marca e números.
 // O contrato do Ápice tem cláusula de confidencialidade.
 export const portfolio = {
-  titulo: 'Cases com resultado',
+  titulo: 'Cases com *resultado*',
   destaque: {
     antes: 2.7,
     depois: 30,
@@ -154,12 +122,12 @@ export const portfolio = {
 };
 
 export const sobre = {
-  titulo: 'Duas letras, duas pessoas.',
+  titulo: 'Duas letras, duas *pessoas.*',
   historia: [
     'A ID nasceu de duas pessoas que se completam: o ponto forte de uma é exatamente o que a outra precisa.',
     'O nome junta as iniciais e carrega o significado de Identidade.',
   ],
-  sociasTitulo: 'Prazer, Isa e Duda',
+  sociasTitulo: '*Prazer,* Isa e Duda',
   // Fotos: coloque os arquivos isa.jpg e duda.jpg em src/assets/fotos. Elas entram sozinhas no site.
   socias: [
     {
@@ -177,7 +145,7 @@ export const sobre = {
       bio: 'Publicitária quase formada e perfeccionista com branding. É a estrategista que arquiteta tudo antes de acontecer.',
     },
   ],
-  crencasTitulo: 'No que a gente acredita',
+  crencasTitulo: 'No que a gente *acredita*',
   crencas: [
     { nome: 'Negócio primeiro', texto: 'A gente estuda a empresa antes de falar dela.' },
     { nome: 'A voz é do cliente', texto: 'A gente escuta, acolhe e personaliza.' },
@@ -192,7 +160,7 @@ export const sobre = {
 export const depoimentos = [];
 
 export const formulario = {
-  titulo: 'E aí, bora?',
+  titulo: 'E aí, *bora?*',
   texto: 'Chame direto no WhatsApp ou no Instagram. Se preferir, preencha os campos e a mensagem já chega pronta.',
   intro: 'Conte o seu momento',
   segmentos: ['Saúde', 'Educação', 'Arquitetura', 'Loja', 'Marca própria', 'Outro'],

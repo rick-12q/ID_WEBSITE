@@ -6,8 +6,8 @@ import { Foto, Secao, Title } from './ui.jsx';
 const base = cenas.sobre;
 // Escolher uma sócia aproxima a letra dela e apaga a outra no fundo
 const foco = {
-  I: { ...base, d: '#E9EDD6', x: 459, y: 690, h: 740, m: { ...base.m, x: 459, h: 1500 } },
-  d: { ...base, I: '#E0EAF4', x: 690, y: 660, h: 740, m: { ...base.m, x: 690, y: 660, h: 1500 } },
+  I: { ...base, d: '#E6E7E0', x: 459, y: 690, h: 740, m: { ...base.m, I: '#A9B3BB', x: 459, h: 1500 } },
+  d: { ...base, I: '#E2E4E3', x: 690, y: 660, h: 740, m: { ...base.m, d: '#B9C0AF', x: 690, y: 660, h: 1500 } },
 };
 
 export default function Sobre() {
@@ -55,9 +55,7 @@ export default function Sobre() {
               <Foto arquivo={s.arquivo} letra={s.letra} alt={`${s.nome}, sócia da ID`} />
               <div>
                 <h3>{s.apelido}</h3>
-                <p>
-                  <strong>{s.nome}</strong>
-                </p>
+                <p className="socia-nome">{s.nome}</p>
                 <p>{s.bio}</p>
               </div>
             </article>

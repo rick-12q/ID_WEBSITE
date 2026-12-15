@@ -1,39 +1,46 @@
-/* Tokens ID. Azul da Isa, verde da Duda (brandbook v1.0).
-   --bg, --ink, --azul e --verde mudam por página: ver `cenas` em src/stage.js */
-@font-face {
-  font-family: 'Mona Sans';
-  src: url('../assets/fonts/mona-sans.woff2') format('woff2');
-  font-weight: 200 900;
-  font-stretch: 75% 125%;
-  font-display: swap;
-}
+/* Tokens do brandbook ID v1.0: cinco cores, duas famílias.
+   --bg, --ink e --destaque mudam por página: ver `cenas` em src/stage.js */
+@font-face { font-family: 'Playfair Display'; src: url('../assets/fonts/playfair-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Playfair Display'; src: url('../assets/fonts/playfair-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Montserrat'; src: url('../assets/fonts/montserrat.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 
-@property --bg { syntax: '<color>'; inherits: true; initial-value: #bfd9f4; }
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #f7f6f2; }
 @property --ink { syntax: '<color>'; inherits: true; initial-value: #0f2131; }
-@property --azul { syntax: '<color>'; inherits: true; initial-value: #7fb2e8; }
-@property --verde { syntax: '<color>'; inherits: true; initial-value: #afc84f; }
+@property --destaque { syntax: '<color>'; inherits: true; initial-value: #566746; }
 
 :root {
-  --fonte: 'Mona Sans', 'Arial Narrow', system-ui, sans-serif;
+  --azul: #18334B;
+  --noite: #0F2131;
+  --verde: #566746;
+  --floresta: #2B3524;
+  --papel: #F7F6F2;
+  --tarja: rgb(24 51 75 / .82);
+  --borda: color-mix(in srgb, var(--ink) 14%, transparent);
+
+  --titulo: 'Playfair Display', Georgia, serif;
+  --texto: 'Montserrat', system-ui, sans-serif;
+  --tracking-titulo: -.087em;
+  --raio: 16px;
+
   --margem: clamp(20px, 3.2vw, 56px);
-  --topo: 92px;
+  --topo: 100px;
   --dock: 0px;
   --saida: cubic-bezier(.16, 1, .3, 1);
 
   /* A escala olha para a largura e para a altura: a primeira tela cabe inteira */
-  --t-g: clamp(3.2rem, min(9vw, 16.5vh), 10rem);
-  --t-m: clamp(2.4rem, min(5vw, 9.5vh), 5.5rem);
-  --t-s: clamp(1.5rem, 2.1vw, 2.1rem);
-  --t-corpo: clamp(1.0625rem, 1.25vw, 1.3rem);
+  --t-g: clamp(3.4rem, min(6.9vw, 14vh), 8.5rem);
+  --t-m: clamp(2.6rem, min(4.7vw, 9vh), 5.2rem);
+  --t-s: clamp(1.5rem, 2vw, 2rem);
+  --t-corpo: clamp(1rem, 1.1vw, 1.15rem);
 
-  transition: --bg .6s .1s, --ink .4s .1s, --azul .6s, --verde .6s;
+  transition: --bg .6s .1s, --ink .4s .1s, --destaque .4s .1s;
 }
 
 @media (max-width: 999px) {
   :root {
-    --topo: 72px;
-    --dock: calc(58px + env(safe-area-inset-bottom));
-    --t-g: clamp(2.9rem, min(14.6vw, 9.5vh), 6rem);
-    --t-m: clamp(2.2rem, 10.4vw, 4rem);
+    --topo: 84px;
+    --dock: calc(56px + env(safe-area-inset-bottom));
+    --t-g: clamp(3rem, min(14.5vw, 8.6vh), 6rem);
+    --t-m: clamp(2.5rem, 11.5vw, 4.2rem);
   }
 }
