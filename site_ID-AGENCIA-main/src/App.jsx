@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Contato from './components/Contato.jsx';
-import Dock from './components/Dock.jsx';
 import Fecho from './components/Fecho.jsx';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
@@ -70,7 +69,6 @@ export default function App() {
         <Pagina />
         <Fecho path={visivel} />
       </main>
-      <Dock />
     </>
   );
 }

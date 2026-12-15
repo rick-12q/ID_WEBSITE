@@ -31,9 +31,9 @@ export function LogoIcon({ height = 32 }) {
 }
 
 // Assinatura horizontal "Agência Identidade" (mínimo de 160px de largura)
-export function Wordmark({ width = 200, onDark = false }) {
+export function Wordmark({ width = 200, onDark = false, title = 'Agência Identidade' }) {
   return (
-    <svg viewBox="105 193 1016 289" width={width} height={(width * 289) / 1016} role="img" aria-label="Agência Identidade">
+    <svg viewBox="105 193 1016 289" width={width} height={(width * 289) / 1016} role="img" aria-label={title}>
       <path fillRule="evenodd" fill={onDark ? OFFWHITE : AZUL} d={wordmark} />
     </svg>
   );

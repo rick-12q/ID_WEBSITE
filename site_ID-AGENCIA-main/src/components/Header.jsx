@@ -57,6 +57,10 @@ export default function Header({ path, menu, setMenu }) {
             <Icon name="whatsapp" size={20} />{contato.whatsappTexto}
           </a>
         </div>
+        <a className="topo-zap" href={linkWhatsApp()} {...externo} aria-label={`WhatsApp ${contato.whatsappTexto}`}>
+          <Icon name="whatsapp" size={22} />
+        </a>
+
         <button ref={botao} id="abrir-menu" className="topo-menu" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>
           {menu ? 'Fechar' : 'Menu'}<span className="topo-traco" aria-hidden="true" />
         </button>
@@ -68,6 +72,14 @@ export default function Header({ path, menu, setMenu }) {
             <b>{r.nome}</b><span>{r.resumo}</span>
           </Link>
         ))}
+        <div className="menu-contato">
+          <a href={linkWhatsApp()} {...externo}>
+            <Icon name="whatsapp" size={20} /> WhatsApp
+          </a>
+          <a href={linkInstagram} {...externo}>
+            <Icon name="instagram" size={20} /> @{contato.instagram}
+          </a>
+        </div>
       </nav>
     </header>
   );
