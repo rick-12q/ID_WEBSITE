@@ -4,10 +4,20 @@ import { semMovimento } from '../stage.js';
 import Depoimentos from './Depoimentos.jsx';
 import { Button, externo, Title } from './ui.jsx';
 
+const imagensCases = Object.fromEntries(
+  Object.entries(import.meta.glob('../assets/IMAGENS/cases/*.{jpg,jpeg,png,webp}', { eager: true, query: '?url', import: 'default' }))
+    .map(([caminho, url]) => [caminho.split('/').pop().replace(/\.[^.]+$/, ''), url])
+);
+const fotosCases = [
+  ['Sala Sob Medida', 'sala-sob-medida'],
+  ['Casa Lúmen', 'casa-lumen'],
+  ['Colégio Ápice', 'colegio-apice'],
+  ['Dra. Nathália Haddad', 'dra-nathalia-haddad'],
+];
+
 // O alcance cresce de 2,7 para 30 mil, e a letra cresce junto
 function Alcance({ antes, depois }) {
   const ref = useRef(null);
-
   useEffect(() => {
     if (semMovimento()) return;
     const el = ref.current;
@@ -25,35 +35,39 @@ function Alcance({ antes, depois }) {
     raf = requestAnimationFrame(passo);
     return () => cancelAnimationFrame(raf);
   }, [antes, depois]);
-
   return (
     <p className="alcance">
       <span className="so-leitor">Mais de {depois} mil</span>
-      <span ref={ref} aria-hidden="true">
-        <b>+{depois}</b> mil
-      </span>
+      <span ref={ref} aria-hidden="true"><b>+{depois}</b> mil</span>
     </p>
   );
 }
 
 export default function Portfolio() {
   const { destaque, cases, design } = portfolio;
+  const faixa = [...fotosCases, ...fotosCases];
   return (
     <div className="tela cases">
+      <div className="cases-fotos" aria-hidden="true">
+        <div className="cases-fotos-trilho">
+          {faixa.map(([nome, arquivo], i) => (
+            <div className="case-foto" key={`${arquivo}-${i}`}>
+              {imagensCases[arquivo] ? <img src={imagensCases[arquivo]} alt="" /> : <span>{nome}</span>}
+            </div>
+          ))}
+        </div>
+      </div>
       <div className="cases-numero">
         <Title text={portfolio.titulo} className="title-s" />
         <Alcance {...destaque} />
         <p className="entra">{destaque.legenda}</p>
       </div>
-
       <div className="cases-lista entra">
         <ul>
           {cases.map((c) => (
             <li key={c.cliente}>
               <h2>{c.cliente}</h2>
-              <p>
-                <strong>{c.segmento}.</strong> {c.texto}
-              </p>
+              <p><strong>{c.segmento}.</strong> {c.texto}</p>
             </li>
           ))}
         </ul>
