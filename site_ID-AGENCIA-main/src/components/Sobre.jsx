@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { sobre } from '../content.js';
 import { cenas, irPara } from '../stage.js';
-import { Title } from './ui.jsx';
+import { Foto, Secao, Title } from './ui.jsx';
 
 const base = cenas.sobre;
 // Escolher uma sócia aproxima a letra dela e apaga a outra no fundo
 const foco = {
-  I: { ...base, d: '#E9EDD6', x: 459, y: 640, h: 620, ax: 0.5, ay: 0.45, m: { x: 459, y: 640, h: 1250, ax: 0.5, ay: 0.3 } },
-  d: { ...base, I: '#E0EAF4', x: 700, y: 620, h: 620, ax: 0.5, ay: 0.45, m: { x: 690, y: 620, h: 1250, ax: 0.5, ay: 0.3 } },
+  I: { ...base, d: '#E9EDD6', x: 459, y: 690, h: 740, m: { ...base.m, x: 459, h: 1500 } },
+  d: { ...base, I: '#E0EAF4', x: 690, y: 660, h: 740, m: { ...base.m, x: 690, y: 660, h: 1500 } },
 };
 
 export default function Sobre() {
@@ -19,38 +19,63 @@ export default function Sobre() {
   }, [letra, mexeu]);
 
   return (
-    <div className="sobre">
-      <Title text={sobre.titulo} className="title-m" />
-
-      <div className="socias">
-        {sobre.socias.map((s) => {
-          const ativa = letra === s.letra;
-          return (
-            <article key={s.letra} className={`socia socia-${s.letra} ${ativa ? 'is-ativa' : ''} ${letra && !ativa ? 'is-apagada' : ''}`}>
-              {s.foto && <img src={import.meta.env.BASE_URL + s.foto} alt={s.nome} loading="lazy" />}
-              <h2>
+    <>
+      <div className="tela sobre">
+        <div>
+          <Title text={sobre.titulo} />
+          <div className="entra">
+            {sobre.historia.map((p) => (
+              <p key={p} className="corrido">
+                {p}
+              </p>
+            ))}
+            <div className="atalhos" role="group" aria-label="Destacar a letra no logo">
+              {sobre.socias.map((s) => (
                 <button
-                  aria-pressed={ativa}
+                  key={s.letra}
+                  aria-pressed={letra === s.letra}
                   onClick={() => {
                     setMexeu(true);
-                    setLetra(ativa ? null : s.letra);
+                    setLetra(letra === s.letra ? null : s.letra);
                   }}
                 >
-                  {s.apelido}
+                  {s.letra} de {s.apelido}
                 </button>
-              </h2>
-              <p className="socia-nome">{s.nome}</p>
-              <p>{s.bio}</p>
-            </article>
-          );
-        })}
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
 
-      <ul className="crencas entra">
-        {sobre.crencas.map((c) => (
-          <li key={c}>{c}</li>
-        ))}
-      </ul>
-    </div>
+      <Secao>
+        <Title as="h2" text={sobre.sociasTitulo} className="title-m" />
+        <div className="socias entra">
+          {sobre.socias.map((s) => (
+            <article key={s.letra} className="socia">
+              <Foto arquivo={s.arquivo} letra={s.letra} alt={`${s.nome}, sócia da ID`} />
+              <div>
+                <h3>{s.apelido}</h3>
+                <p>
+                  <strong>{s.nome}</strong>
+                </p>
+                <p>{s.bio}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </Secao>
+
+      <Secao className="duas">
+        <Title as="h2" text={sobre.crencasTitulo} className="title-m" />
+        <ul className="crencas entra">
+          {sobre.crencas.map((c) => (
+            <li key={c.nome}>
+              <h3>{c.nome}</h3>
+              <p>{c.texto}</p>
+            </li>
+          ))}
+        </ul>
+      </Secao>
+    </>
   );
 }

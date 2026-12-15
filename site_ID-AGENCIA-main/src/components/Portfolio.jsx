@@ -39,7 +39,7 @@ function Alcance({ antes, depois }) {
 export default function Portfolio() {
   const { destaque, cases, design } = portfolio;
   return (
-    <div className="cases">
+    <div className="tela cases">
       <div className="cases-numero">
         <Title text={portfolio.titulo} className="title-s" />
         <Alcance {...destaque} />

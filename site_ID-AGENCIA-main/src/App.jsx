@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Contato from './components/Contato.jsx';
 import Dock from './components/Dock.jsx';
+import Fecho from './components/Fecho.jsx';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import Jornada from './components/Jornada.jsx';
@@ -9,9 +10,8 @@ import Publico from './components/Publico.jsx';
 import Servicos from './components/Servicos.jsx';
 import Sobre from './components/Sobre.jsx';
 import Stage from './components/Stage.jsx';
-import { Icon } from './components/ui.jsx';
 import { jornada } from './content.js';
-import { Link, navegar, proxima, usePath } from './router.jsx';
+import { navegar, usePath } from './router.jsx';
 import { rotas } from './routes.js';
 import { cenaEtapa, cenas, irPara, semMovimento } from './stage.js';
 
@@ -75,14 +75,9 @@ export default function App() {
       <Header path={path} menu={menu} setMenu={setMenu} />
       <main id="conteudo" className={`pagina pagina-${visivel || 'inicio'} ${saindo ? 'is-saindo' : ''}`} key={visivel} inert={menu ? '' : undefined}>
         <Pagina />
-        {visivel && (
-          <Link className="seguinte" to={proxima(visivel).path}>
-            {proxima(visivel).nome}
-            <Icon name="proximo" size={26} />
-          </Link>
-        )}
+        <Fecho path={visivel} />
       </main>
-      <Dock path={path} menu={menu} setMenu={setMenu} />
+      <Dock />
     </>
   );
 }

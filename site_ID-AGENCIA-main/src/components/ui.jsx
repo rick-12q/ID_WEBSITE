@@ -1,4 +1,5 @@
-import { createElement } from 'react';
+import { createElement, useEffect, useRef, useState } from 'react';
+import { monoD, monoI } from './logoPaths.js';
 
 // Título da página: cada palavra se estica até a largura final ao entrar
 export function Title({ as = 'h1', text, className = '', ...rest }) {
@@ -28,8 +29,48 @@ export function Button({ as: Tag, variant = 'cheio', href, icon, children, class
 
 export const externo = { target: '_blank', rel: 'noopener noreferrer' };
 
+// Trecho abaixo da primeira tela: as animações só começam quando ele aparece
+export function Secao({ className = '', children, ...rest }) {
+  const ref = useRef(null);
+  const [visto, setVisto] = useState(!('IntersectionObserver' in window));
+  useEffect(() => {
+    if (visto) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setVisto(true), { rootMargin: '0px 0px -12% 0px' });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [visto]);
+  return (
+    <section ref={ref} className={`secao ${visto ? '' : 'is-espera'} ${className}`} {...rest}>
+      {children}
+    </section>
+  );
+}
+
+// Fotos em src/assets/fotos entram pelo nome do arquivo (isa.jpg, duda.png...). Sem foto, a moldura mostra a letra.
+const fotos = Object.fromEntries(
+  Object.entries(import.meta.glob('../assets/fotos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true, query: '?url', import: 'default' })).map(
+    ([caminho, url]) => [caminho.split('/').pop().split('.')[0].toLowerCase(), url]
+  )
+);
+
+export function Foto({ arquivo, alt, letra }) {
+  const src = fotos[arquivo];
+  return (
+    <div className={`foto foto-${letra}`}>
+      {src ? (
+        <img src={src} alt={alt} loading="lazy" />
+      ) : (
+        <svg viewBox={letra === 'I' ? '299 350 320 400' : '575 285 360 450'} aria-hidden="true">
+          <path fillRule="evenodd" d={letra === 'I' ? monoI : monoD} />
+        </svg>
+      )}
+    </div>
+  );
+}
+
 const tracos = {
   anterior: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  baixo: <path d="M12 5v14M6 13l6 6 6-6" />,
   proximo: <path d="M5 12h14M13 6l6 6-6 6" />,
 };
 const cheios = {

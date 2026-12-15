@@ -1,4 +1,4 @@
-// Todo o texto do site mora aqui. Frases curtas: cada página cabe em uma tela.
+// Todo o texto do site mora aqui.
 
 export const contato = {
   whatsapp: '5515992463732', // DDI + DDD + número, só dígitos
@@ -18,21 +18,76 @@ export const hero = {
   ctaSecundario: 'Ver serviços',
 };
 
+export const inicio = {
+  titulo: 'A gente estuda negócios para falar de negócios.',
+  texto:
+    'A ID é uma agência de social media e audiovisual fundada pela Isa e pela Duda. Primeiro a gente entende como a sua empresa funciona, quem compra de você e onde você quer chegar. Depois, leva essa essência para as redes.',
+  guia: 'O que você quer saber?',
+};
+
+// Bloco final de todas as páginas
+export const fecho = {
+  titulo: 'Vamos conversar?',
+  texto: 'Conte o seu momento. A gente indica o plano que faz sentido para você.',
+};
+
 export const publico = {
   titulo: 'Para quem é dono do próprio negócio.',
-  texto: 'Você já entrega excelência. Falta tempo para mostrar.',
+  texto:
+    'A ID trabalha com empresários e empreendedores que já entregam excelência no que fazem e sabem que precisam estar nas redes, mas não têm tempo, estrutura ou jeito para produzir.',
+  segmentosTitulo: 'Com quem a gente trabalha',
   // "segmento" é a opção que já chega marcada no formulário de contato
   segmentos: [
-    { nome: 'Médicos', segmento: 'Saúde' },
-    { nome: 'Escolas', segmento: 'Educação' },
-    { nome: 'Escritórios de arquitetura', segmento: 'Arquitetura' },
-    { nome: 'Lojas', segmento: 'Loja' },
-    { nome: 'Marcas próprias', segmento: 'Marca própria' },
+    {
+      nome: 'Médicos',
+      segmento: 'Saúde',
+      texto: 'Você cuida dos pacientes. A gente traduz o que você sabe em conteúdo claro, com a sua voz.',
+    },
+    {
+      nome: 'Escolas',
+      segmento: 'Educação',
+      texto: 'A rotina da escola já rende boas histórias. A gente capta, organiza e mostra para as famílias.',
+    },
+    {
+      nome: 'Escritórios de arquitetura',
+      segmento: 'Arquitetura',
+      texto: 'O projeto pronto é só o final. A gente mostra também o olhar e as escolhas por trás dele.',
+    },
+    {
+      nome: 'Lojas',
+      segmento: 'Loja',
+      texto: 'Produto bom precisa ser visto. A gente planeja os posts e cobre lançamentos e ações em tempo real.',
+    },
+    {
+      nome: 'Marcas próprias',
+      segmento: 'Marca própria',
+      texto: 'Você criou algo seu. A gente ajuda a marca a ter cara, voz e constância nas redes.',
+    },
+  ],
+  sinaisTitulo: 'A ID é para você se:',
+  sinais: [
+    'Você já entrega excelência no que faz.',
+    'Sabe que precisa estar nas redes.',
+    'Não tem tempo, estrutura ou jeito para produzir.',
+    'Quer crescer com intenção, sem postar por postar.',
+  ],
+  diferencialTitulo: 'O que muda com a gente',
+  diferencial: [
+    'O posicionamento está em tudo o que a gente faz. Ele não é um serviço à parte, é o jeito ID de trabalhar. A gente escuta, entende o negócio e traduz isso em conteúdo com a sua voz.',
+    'E a gente vende tempo: um mês inteiro de conteúdo sai de algumas horas de gravação.',
   ],
 };
 
 export const servicos = {
   titulo: 'Tudo começa por entender o seu negócio.',
+  texto: 'Escolha o que mais parece com você e a gente mostra o serviço certo.',
+  // Atalhos: cada frase abre um serviço da lista (pelo nome)
+  atalhos: [
+    { frase: 'Quero delegar tudo', servico: 'Social Media 360' },
+    { frase: 'Já tenho equipe de marketing', servico: 'Social Media' },
+    { frase: 'Quero gravar por conta própria', servico: 'Consultoria ID' },
+    { frase: 'Vou fazer um evento', servico: 'Storymaker' },
+  ],
   lista: [
     {
       nome: 'Social Media 360',
@@ -56,11 +111,15 @@ export const servicos = {
     { nome: 'Storymaker', texto: 'Cobertura em tempo real de eventos, ações e lançamentos.' },
     { nome: 'Identidade visual', texto: 'Identidades visuais e artes sob medida.' },
   ],
+  notaTitulo: 'E o tráfego pago?',
   nota: 'Quando faz sentido para a estratégia, integramos tráfego pago com parceiros especialistas.',
 };
 
 export const jornada = {
   titulo: 'Jornada ID',
+  texto: 'Todo projeto segue o mesmo caminho: entender o negócio primeiro e comunicar depois. São 8 etapas.',
+  resumoTitulo: 'O caminho completo',
+  fechamento: 'Fundação, clareza, estratégia, execução e autoridade. Uma camada de cada vez, de dentro para fora.',
   etapas: [
     { nome: 'Primeiro contato', texto: 'Uma conversa para entender o seu momento e indicar o plano certo.' },
     { nome: 'Onboarding', tempo: '1 dia', texto: 'Imersão no seu negócio, nos seus objetivos e em quem compra de você.' },
@@ -96,24 +155,36 @@ export const portfolio = {
 
 export const sobre = {
   titulo: 'Duas letras, duas pessoas.',
-  // Para usar foto: coloque o arquivo em public/fotos e preencha "foto" (ex.: 'fotos/isa.jpg')
+  historia: [
+    'A ID nasceu de duas pessoas que se completam: o ponto forte de uma é exatamente o que a outra precisa.',
+    'O nome junta as iniciais, I e D, e a Duda deu o significado: Identidade. No logo, o I azul é da Isa e o d verde é da Duda.',
+  ],
+  sociasTitulo: 'Prazer, Isa e Duda',
+  // Fotos: coloque os arquivos isa.jpg e duda.jpg em src/assets/fotos. Elas entram sozinhas no site.
   socias: [
     {
       letra: 'I',
+      arquivo: 'isa',
       apelido: 'Isa',
       nome: 'Isabela Kozaka',
-      foto: null,
       bio: 'Trabalha desde os 15 anos. Passou por atendimento e vendas, aprendeu design sozinha e já abriu a própria empresa.',
     },
     {
       letra: 'd',
+      arquivo: 'duda',
       apelido: 'Duda',
       nome: 'Maria Eduarda Guimarães',
-      foto: null,
       bio: 'Publicitária quase formada e perfeccionista com branding. É a estrategista que arquiteta tudo antes de acontecer.',
     },
   ],
-  crencas: ['Negócio primeiro.', 'A voz é do cliente.', 'A gente vende tempo.', 'Intenção em tudo.', 'Verdade sempre.'],
+  crencasTitulo: 'No que a gente acredita',
+  crencas: [
+    { nome: 'Negócio primeiro', texto: 'A gente estuda a empresa antes de falar dela.' },
+    { nome: 'A voz é do cliente', texto: 'A gente escuta, acolhe e personaliza.' },
+    { nome: 'A gente vende tempo', texto: 'Você aprova, e o resto é com a gente.' },
+    { nome: 'Intenção em tudo', texto: 'Nada é postado por postar.' },
+    { nome: 'Verdade sempre', texto: 'Relação próxima, transparente e parceira.' },
+  ],
 };
 
 // Só depoimentos reais. Aparecem na página de Cases quando houver pelo menos um item.
@@ -122,7 +193,8 @@ export const depoimentos = [];
 
 export const formulario = {
   titulo: 'E aí, bora?',
-  intro: 'Ou conte o seu momento',
+  texto: 'Chame direto no WhatsApp ou no Instagram. Se preferir, preencha os campos e a mensagem já chega pronta.',
+  intro: 'Conte o seu momento',
   segmentos: ['Saúde', 'Educação', 'Arquitetura', 'Loja', 'Marca própria', 'Outro'],
   // Filtro interno de qualificação: não expor o critério no texto público.
   faturamento: ['Até R$ 50 mil por mês', 'De R$ 50 mil a R$ 100 mil por mês', 'De R$ 100 mil a R$ 300 mil por mês', 'Acima de R$ 300 mil por mês'],

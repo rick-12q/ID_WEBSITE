@@ -16,7 +16,7 @@ export const cenas = {
   servicos: { bg: papel, I: azul.ceu, d: verde.claro, ink: azul.noite, x: 700, y: 560, h: 520, ax: 0.2, ay: 0.5, m: { x: 700, y: 560, h: 900, ax: 0.5, ay: 0.4 } },
   jornada: { bg: azul.noite, I: azul.marca, d: verde.vivo, ink: papel, x: 630, y: 690, h: 400, ax: 0.66, ay: 0.4, m: { x: 630, y: 690, h: 700, ax: 0.5, ay: 0.34 } },
   cases: { bg: verde.broto, I: azul.medio, d: verde.medio, ink: azul.noite, x: 800, y: 420, h: 360, ax: 0.34, ay: 0.52, m: { x: 800, y: 420, h: 640, ax: 0.5, ay: 0.3 } },
-  sobre: { bg: papel, I: azul.medio, d: verde.medio, ink: azul.noite, x: 630, y: 700, h: 900, ax: 0.5, ay: 0.48, m: { x: 630, y: 690, h: 1500, ax: 0.5, ay: 0.3 } },
+  sobre: { bg: papel, I: azul.medio, d: verde.medio, ink: azul.noite, x: 630, y: 690, h: 900, ax: 0.75, ay: 0.52, m: { x: 630, y: 690, h: 1900, ax: 0.5, ay: 0.3 } },
   contato: { bg: azul.marca, I: azul.vivo, d: verde.vivo, ink: papel, x: 735, y: 945, h: 420, ax: 0.42, ay: 0.3, m: { x: 720, y: 960, h: 620, ax: 0.7, ay: 0.16 } },
 };
 
@@ -70,6 +70,8 @@ let raf = 0;
 let w = 0;
 let h = 0;
 let dpr = 1;
+// Ao rolar, as letras sobem um pouco e se aproximam da cor do fundo: a leitura passa para a frente
+let rolagem = 0;
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 
 const resolver = (c) => {
@@ -79,10 +81,10 @@ const resolver = (c) => {
 
 function desenhar() {
   const { x, y, s, ax, ay, escrita, queda } = agora;
-  const cor = (k) => `rgb(${agora[k].map(Math.round).join(',')})`;
+  const cor = (k) => `rgb(${agora[k].map((v, i) => Math.round(mix(v, agora.bg[i], rolagem * 0.72))).join(',')})`;
   const k = s * dpr;
   const tx = (ax * w + mouse.x * 14) * dpr - x * k;
-  const ty = (ay * h + mouse.y * 14) * dpr - y * k;
+  const ty = (ay * h + mouse.y * 14 - (semMovimento() ? 0 : rolagem * h * 0.1)) * dpr - y * k;
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = cor('bg');
@@ -149,6 +151,8 @@ const pedir = () => {
 };
 
 function medir() {
+  // No celular a barra do navegador some ao rolar e dispara resize sem mudar o palco
+  if (w === window.innerWidth && h === canvas.clientHeight && canvas.width === Math.round(w * dpr)) return;
   w = window.innerWidth;
   h = canvas.clientHeight;
   dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -174,11 +178,19 @@ export function montar(el) {
     mouse.ty = 0.5 - e.clientY / h;
     pedir();
   };
+  const rolar = () => {
+    const nova = Math.min(1, window.scrollY / (h * 0.65));
+    if (nova === rolagem) return;
+    rolagem = nova;
+    pedir();
+  };
+  window.addEventListener('scroll', rolar, { passive: true });
   window.addEventListener('resize', medir);
   window.addEventListener('pointermove', mover, { passive: true });
   return () => {
     cancelAnimationFrame(raf);
     raf = 0;
+    window.removeEventListener('scroll', rolar);
     window.removeEventListener('resize', medir);
     window.removeEventListener('pointermove', mover);
   };

@@ -98,9 +98,12 @@ export default function Contato() {
   );
 
   return (
-    <div className="contato">
+    <div className="tela contato">
       <div className="contato-direto">
-        <Title text={formulario.titulo} />
+        <div>
+          <Title text={formulario.titulo} />
+          <p className="corrido entra">{formulario.texto}</p>
+        </div>
         <div className="canais entra">
           <a className="canal canal-whats" href={linkWhatsApp()} {...externo}>
             <Icon name="whatsapp" size={34} />
