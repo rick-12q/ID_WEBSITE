@@ -5,7 +5,7 @@ import Depoimentos from './Depoimentos.jsx';
 import { Button, externo, Title } from './ui.jsx';
 
 const imagensCases = Object.fromEntries(
-  Object.entries(import.meta.glob('../assets/IMAGENS/cases/*.{jpg,jpeg,png,webp}', { eager: true, query: '?url', import: 'default' }))
+  Object.entries(import.meta.glob('../assets/IMAGENS/cases/*.{jpg,jpeg,png,webp,svg}', { eager: true, query: '?url', import: 'default' }))
     .map(([caminho, url]) => [caminho.split('/').pop().replace(/\.[^.]+$/, ''), url])
 );
 const fotosCases = [
@@ -15,7 +15,6 @@ const fotosCases = [
   ['Dra. Nathália Haddad', 'dra-nathalia-haddad'],
 ];
 
-// O alcance cresce de 2,7 para 30 mil, e a letra cresce junto
 function Alcance({ antes, depois }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -35,30 +34,24 @@ function Alcance({ antes, depois }) {
     raf = requestAnimationFrame(passo);
     return () => cancelAnimationFrame(raf);
   }, [antes, depois]);
-  return (
-    <p className="alcance">
-      <span className="so-leitor">Mais de {depois} mil</span>
-      <span ref={ref} aria-hidden="true"><b>+{depois}</b> mil</span>
-    </p>
-  );
+  return <p className="alcance"><span className="so-leitor">Mais de {depois} mil</span><span ref={ref} aria-hidden="true"><b>+{depois}</b> mil</span></p>;
 }
 
 export default function Portfolio() {
   const { destaque, cases, design } = portfolio;
-  // A faixa aparece quando houver imagem de cliente em IMAGENS/cases
-  const comFoto = fotosCases.filter(([, arquivo]) => imagensCases[arquivo]);
-  const faixa = Array.from({ length: Math.max(2, Math.ceil(8 / (comFoto.length || 1) / 2) * 2) }, () => comFoto).flat();
+  const comFoto = fotosCases;
+  const faixa = [...comFoto, ...comFoto, ...comFoto, ...comFoto];
   return (
     <div className="tela cases">
-      {comFoto.length > 0 && <div className="cases-fotos" aria-hidden="true">
+      <div className="cases-fotos" aria-hidden="true">
         <div className="cases-fotos-trilho">
-          {faixa.map(([, arquivo], i) => (
+          {faixa.map(([nome, arquivo], i) => (
             <div className="case-foto" key={`${arquivo}-${i}`}>
-              <img src={imagensCases[arquivo]} alt="" />
+              {imagensCases[arquivo] ? <img src={imagensCases[arquivo]} alt="" /> : <div className={`case-placeholder case-placeholder-${i % 4}`}><span>{nome}</span></div>}
             </div>
           ))}
         </div>
-      </div>}
+      </div>
       <div className="cases-numero">
         <Title text={portfolio.titulo} className="title-s" />
         <Alcance {...destaque} />
@@ -66,19 +59,11 @@ export default function Portfolio() {
       </div>
       <div className="cases-lista entra">
         <ul>
-          {cases.map((c) => (
-            <li key={c.cliente}>
-              <h2>{c.cliente}</h2>
-              <p>{c.segmento}. {c.texto}</p>
-            </li>
-          ))}
+          {cases.map((c) => <li key={c.cliente}><h2>{c.cliente}</h2><p>{c.segmento}. {c.texto}</p></li>)}
         </ul>
         <div className="cases-design">
-          <h2>{design.titulo}</h2>
-          <p>{design.itens.join(', ')}.</p>
-          <Button href={linkInstagram} icon="instagram" variant="linha" className="btn-p" {...externo}>
-            Ver trabalhos no @{contato.instagram}
-          </Button>
+          <h2>{design.titulo}</h2><p>{design.itens.join(', ')}.</p>
+          <Button href={linkInstagram} icon="instagram" variant="linha" className="btn-p" {...externo}>Ver trabalhos no @{contato.instagram}</Button>
         </div>
       </div>
       <Depoimentos />
