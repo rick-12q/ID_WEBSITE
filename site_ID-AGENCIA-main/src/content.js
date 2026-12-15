@@ -34,34 +34,34 @@ export const fecho = {
 export const publico = {
   titulo: 'Para quem é dono do próprio negócio.',
   texto:
-    'A ID trabalha com empresários e empreendedores que já entregam excelência no que fazem e sabem que precisam estar nas redes, mas não têm tempo, estrutura ou jeito para produzir.',
+    'Para negócios que querem marcar presença nas redes, mas não têm tempo para cuidar de tudo.',
   segmentosTitulo: 'Com quem a gente trabalha',
   // "segmento" é a opção que já chega marcada no formulário de contato
   segmentos: [
     {
       nome: 'Médicos',
       segmento: 'Saúde',
-      texto: 'Você cuida dos pacientes. A gente traduz o que você sabe em conteúdo claro, com a sua voz.',
+      texto: 'Conteúdo claro e profissional para aproximar pacientes.',
     },
     {
       nome: 'Escolas',
       segmento: 'Educação',
-      texto: 'A rotina da escola já rende boas histórias. A gente capta, organiza e mostra para as famílias.',
+      texto: 'Mostramos a rotina, os projetos e as histórias da escola.',
     },
     {
       nome: 'Escritórios de arquitetura',
       segmento: 'Arquitetura',
-      texto: 'O projeto pronto é só o final. A gente mostra também o olhar e as escolhas por trás dele.',
+      texto: 'Valorizamos os projetos e as escolhas por trás de cada ambiente.',
     },
     {
       nome: 'Lojas',
       segmento: 'Loja',
-      texto: 'Produto bom precisa ser visto. A gente planeja os posts e cobre lançamentos e ações em tempo real.',
+      texto: 'Produtos, lançamentos e novidades com presença constante.',
     },
     {
       nome: 'Marcas próprias',
       segmento: 'Marca própria',
-      texto: 'Você criou algo seu. A gente ajuda a marca a ter cara, voz e constância nas redes.',
+      texto: 'Sua marca com identidade, voz e constância.',
     },
   ],
   sinaisTitulo: 'A ID é para você se:',
@@ -157,7 +157,7 @@ export const sobre = {
   titulo: 'Duas letras, duas pessoas.',
   historia: [
     'A ID nasceu de duas pessoas que se completam: o ponto forte de uma é exatamente o que a outra precisa.',
-    'O nome junta as iniciais, I e D, e a Duda deu o significado: Identidade. No logo, o I azul é da Isa e o d verde é da Duda.',
+    'O nome junta as iniciais e carrega o significado de Identidade.',
   ],
   sociasTitulo: 'Prazer, Isa e Duda',
   // Fotos: coloque os arquivos isa.jpg e duda.jpg em src/assets/fotos. Elas entram sozinhas no site.
