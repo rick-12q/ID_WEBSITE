@@ -65,7 +65,7 @@ export default function Sobre() {
     <>
       <div className="tela sobre">
         <div>
-          <Title text={sobre.titulo} after={<Monogram height={64} title="Símbolo da ID" />} />
+          <Title text={sobre.titulo} after={<><span className="sobre-identidade">(IDENTIDADE)</span><Monogram height={64} title="Símbolo da ID" /></>} />
           <div className="entra">
             {sobre.historia.map((p) => <p key={p} className="corrido">{p}</p>)}
             <div className="atalhos" role="group" aria-label="Destacar a letra no logo">
