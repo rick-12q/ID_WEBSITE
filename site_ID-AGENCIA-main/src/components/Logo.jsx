@@ -30,6 +30,31 @@ export function LogoIcon({ height = 32 }) {
   );
 }
 
+// Só o "Identidade" da assinatura do rodapé, sem o "AGÊNCIA" miúdo (as letras pequenas entre x 413 e 533, acima de y 327).
+const identidade = wordmark
+  .split(/(?=M)/)
+  .filter((trecho) => {
+    const [x, y] = trecho.slice(1).split(/[ A-Z]/).map(Number);
+    return !(x > 410 && x < 540 && y < 327);
+  })
+  .join('');
+
+// "Identidade" dentro de um título: acompanha o tamanho e a cor do texto.
+// O verde escreve primeiro e a cor do texto vem logo atrás; com o mouse em cima, o verde volta.
+export function Identidade() {
+  const svg = { viewBox: '105 193 1016 289' };
+  return (
+    <span className="identidade">
+      <svg {...svg} className="identidade-verde" aria-hidden="true">
+        <path fillRule="evenodd" d={identidade} />
+      </svg>
+      <svg {...svg} className="identidade-tinta" role="img" aria-label="Identidade">
+        <path fillRule="evenodd" d={identidade} />
+      </svg>
+    </span>
+  );
+}
+
 // Assinatura horizontal "Agência Identidade" (mínimo de 160px de largura)
 export function Wordmark({ width = 200, onDark = false, title = 'Agência Identidade' }) {
   return (
