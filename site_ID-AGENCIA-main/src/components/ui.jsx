@@ -56,7 +56,7 @@ export function Secao({ className = '', children, ...rest }) {
 
 // Fotos em src/assets/fotos entram pelo nome do arquivo (isa.jpg, duda.png...). Sem foto, a moldura mostra a letra.
 export const fotos = Object.fromEntries(
-  Object.entries(import.meta.glob('../assets/fotos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true, query: '?url', import: 'default' })).map(
+  Object.entries(import.meta.glob('../../Fotos/02-Equipe/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true, query: '?url', import: 'default' })).map(
     ([caminho, url]) => [caminho.split('/').pop().split('.')[0].toLowerCase(), url]
   )
 );
