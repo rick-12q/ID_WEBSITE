@@ -122,7 +122,7 @@ export const portfolio = {
 };
 
 export const sobre = {
-  titulo: 'Duas letras, duas *pessoas.*',
+  titulo: 'Duas letras, duas *pessoas*, mas uma',
   historia: [
     'A ID nasceu de duas pessoas que se completam: o ponto forte de uma é exatamente o que a outra precisa.',
     'O nome junta as iniciais e carrega o significado de Identidade.',
