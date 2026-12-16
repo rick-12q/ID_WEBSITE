@@ -20,7 +20,7 @@ export function Title({ as = 'h1', text, className = '', after = null, ...rest }
           </span>
         </span>,
       ];
-    })
+    }).concat(after ? [createElement('span', { className: 'title-marca', key: 'title-marca' }, after)] : [])
   );
 }
 
