@@ -2,7 +2,7 @@ import { createElement, useEffect, useRef, useState } from 'react';
 import { monoD, monoI } from './logoPaths.js';
 
 // Título: cada palavra sobe e se abre ao entrar. O trecho entre *asteriscos* vira o itálico da marca.
-export function Title({ as = 'h1', text, className = '', ...rest }) {
+export function Title({ as = 'h1', text, className = '', after = null, ...rest }) {
   const foco = as === 'h1' ? { tabIndex: -1, 'data-foco': '' } : {};
   let destaque = false;
   return createElement(
