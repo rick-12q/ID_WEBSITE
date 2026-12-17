@@ -18,3 +18,7 @@ pnpm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Segredos locais do wrangler
+.dev.vars
+.wrangler/

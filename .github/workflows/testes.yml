@@ -1,0 +1,36 @@
+name: Testes da plataforma
+
+# Roda em pull requests e em branches de trabalho. Não publica nada.
+on:
+  pull_request:
+    paths: ["site_ID-AGENCIA-main/**", ".github/workflows/testes.yml"]
+  push:
+    branches-ignore: [main]
+    paths: ["site_ID-AGENCIA-main/**", ".github/workflows/testes.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site_ID-AGENCIA-main
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site_ID-AGENCIA-main/package-lock.json
+      - run: npm ci
+      - run: npm audit --omit=dev
+      - run: npm test
+      - name: Postgres + pgTAP
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q postgresql postgresql-contrib pgtap
+      - run: npm run test:banco
+      - run: npm run build
+      - run: npm run build:cloudflare

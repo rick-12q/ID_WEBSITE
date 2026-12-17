@@ -26,7 +26,25 @@ function paginasEstaticas() {
   };
 }
 
+// GitHub Pages serve o site em /ID_WEBSITE/ (padrão, nada muda no deploy atual).
+// No Cloudflare Pages o build roda com VITE_BASE=/ e o mesmo código serve site + painel.
+const base = process.env.VITE_BASE || '/ID_WEBSITE/';
+// O painel só existe onde há a camada /api (Cloudflare). No GitHub Pages o build continua só com o site.
+const comPainel = base === '/';
+
 export default defineConfig({
-  base: '/ID_WEBSITE/',
+  base,
   plugins: [react(), paginasEstaticas()],
+  build: {
+    // Cloudflare: duas entradas independentes (o site não carrega nada do painel).
+    // GitHub Pages: configuração original, saída idêntica à de antes.
+    rollupOptions: comPainel ? { input: { site: 'index.html', painel: 'painel/index.html' } } : {},
+  },
+  server: {
+    // Em desenvolvimento, /api vai para o `wrangler pages dev` (porta 8788).
+    proxy: { '/api': 'http://localhost:8788' },
+  },
+  test: {
+    include: ['tests/unit/**/*.test.js'],
+  },
 });

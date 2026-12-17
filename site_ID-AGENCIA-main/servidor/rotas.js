@@ -1,0 +1,216 @@
+// Rotas da camada /api (Fase 1: autenticação, MFA, troca de senha, sessão, consumo).
+import { cookieApagado, erro, json, lerCorpoJson } from './http.js';
+import { consultarLimite, hashConta, registrarTentativa, turnstileValido } from './limites.js';
+import { problemaNaSenha } from './senha.js';
+import { novaSessao, selarSessao, situacao } from './sessao.js';
+import {
+  cadastrarFatorTotp,
+  consultar,
+  entrarComSenha,
+  ErroSupabase,
+  listarFatores,
+  marcarSenhaTrocada,
+  removerFator,
+  sair,
+  trocarSenha,
+  verificarFator,
+} from './supabase.js';
+
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
+const CREDENCIAIS = 'E-mail ou senha incorretos.';
+
+function precisaSessao(data) {
+  return data.sessao ? null : erro(401, 'sessao', 'Sua sessão terminou. Entre de novo.');
+}
+
+// POST /api/login  { email, senha, turnstile? }
+export async function login({ request, env, data }) {
+  const { dados, erro: e } = await lerCorpoJson(request);
+  if (e) return erro(400, e, 'Requisição inválida.');
+  const email = typeof dados.email === 'string' ? dados.email.trim().toLowerCase() : '';
+  const senha = typeof dados.senha === 'string' ? dados.senha : '';
+  if (!EMAIL.test(email) || !senha || senha.length > 128) return erro(400, 'campos', 'Preencha e-mail e senha.');
+
+  const ip = data.ip;
+  const conta = await hashConta(email);
+  const limite = await consultarLimite(env, conta, ip);
+  if (limite.espera > 0) {
+    return erro(429, 'aguarde', `Muitas tentativas. Tente de novo em ${formatarEspera(limite.espera)}.`, {
+      espera: limite.espera,
+      exige_turnstile: limite.exigeTurnstile,
+    });
+  }
+  if (limite.exigeTurnstile && !(await turnstileValido(env, dados.turnstile, ip))) {
+    return erro(403, 'turnstile', 'Confirme que você não é um robô.', { exige_turnstile: true });
+  }
+
+  let tokens;
+  try {
+    tokens = await entrarComSenha(env, { email, senha, ip });
+  } catch (falha) {
+    if (falha instanceof ErroSupabase && falha.status === 429) {
+      return erro(429, 'aguarde', 'Muitas tentativas. Tente de novo em alguns minutos.');
+    }
+    if (falha instanceof ErroSupabase && (falha.status === 400 || falha.status === 401 || falha.status === 403)) {
+      await registrarTentativa(env, conta, ip, false);
+      const depois = await consultarLimite(env, conta, ip);
+      return erro(401, 'credenciais', CREDENCIAIS, { exige_turnstile: depois.exigeTurnstile });
+    }
+    throw falha;
+  }
+
+  await registrarTentativa(env, conta, ip, true);
+  const sessao = novaSessao(tokens);
+  const s = await situacao(env, sessao, ip);
+  if (s.proximo === 'sem_acesso') {
+    await sair(env, { accessToken: sessao.at, ip }).catch(() => {});
+    // Mesma mensagem de credencial errada: não revela que a conta existe.
+    return erro(401, 'credenciais', CREDENCIAIS, { exige_turnstile: false });
+  }
+  return json(200, { ...s, csrf: sessao.csrf }, { 'set-cookie': await selarSessao(sessao, env) });
+}
+
+// GET /api/sessao
+export async function sessaoAtual({ env, data }) {
+  const falta = precisaSessao(data);
+  if (falta) return falta;
+  const s = await situacao(env, data.sessao, data.ip);
+  if (s.proximo === 'sem_acesso') {
+    return json(401, { erro: 'sessao', mensagem: 'Acesso indisponível.' }, { 'set-cookie': cookieApagado() });
+  }
+  return json(200, { ...s, csrf: data.sessao.csrf, aal: data.sessao.aal });
+}
+
+// POST /api/logout  { todos? }
+export async function logout({ request, env, data }) {
+  const { dados } = await lerCorpoJson(request);
+  if (data.sessao) {
+    await sair(env, { accessToken: data.sessao.at, ip: data.ip, escopo: dados?.todos ? 'global' : 'local' }).catch(() => {});
+  }
+  return json(200, { ok: true }, { 'set-cookie': cookieApagado() });
+}
+
+// POST /api/mfa/cadastrar — só para admin sem fator verificado.
+export async function mfaCadastrar({ env, data }) {
+  const falta = precisaSessao(data);
+  if (falta) return falta;
+  const s = await situacao(env, data.sessao, data.ip);
+  if (s.proximo !== 'cadastrar_mfa') return erro(409, 'estado', 'O autenticador já está cadastrado.');
+
+  // Limpa cadastros iniciados e não concluídos (o Supabase limita fatores pendentes).
+  const fatores = await listarFatores(env, { accessToken: data.sessao.at, ip: data.ip });
+  for (const f of fatores.filter((x) => x.status !== 'verified')) {
+    await removerFator(env, { accessToken: data.sessao.at, ip: data.ip, fatorId: f.id }).catch(() => {});
+  }
+  const fator = await cadastrarFatorTotp(env, { accessToken: data.sessao.at, ip: data.ip });
+  return json(200, {
+    fator_id: fator.id,
+    qr_code: normalizarQr(fator?.totp?.qr_code),
+    segredo: fator?.totp?.secret || null,
+  });
+}
+
+// POST /api/mfa/verificar  { codigo, fator_id? }
+export async function mfaVerificar({ request, env, data }) {
+  const falta = precisaSessao(data);
+  if (falta) return falta;
+  const { dados, erro: e } = await lerCorpoJson(request);
+  if (e) return erro(400, e, 'Requisição inválida.');
+  const codigo = String(dados.codigo || '').replace(/\s/g, '');
+  if (!/^\d{6}$/.test(codigo)) return erro(400, 'codigo', 'Digite os 6 números do app autenticador.');
+
+  // O fator precisa ser da própria pessoa: confere na lista que o Supabase devolve.
+  const fatores = await listarFatores(env, { accessToken: data.sessao.at, ip: data.ip });
+  const fator =
+    fatores.find((f) => f.status === 'verified') ||
+    (typeof dados.fator_id === 'string' && fatores.find((f) => f.id === dados.fator_id));
+  if (!fator) return erro(409, 'estado', 'Cadastre o autenticador primeiro.');
+
+  let tokens;
+  try {
+    tokens = await verificarFator(env, { accessToken: data.sessao.at, ip: data.ip, fatorId: fator.id, codigo });
+  } catch (falha) {
+    if (falha instanceof ErroSupabase && falha.status === 429) return erro(429, 'aguarde', 'Muitas tentativas. Aguarde um minuto.');
+    if (falha instanceof ErroSupabase && falha.status >= 400 && falha.status < 500) {
+      return erro(401, 'codigo', 'Código incorreto ou expirado. Confira o app e tente de novo.');
+    }
+    throw falha;
+  }
+  const sessao = novaSessao(tokens, data.sessao);
+  const s = await situacao(env, sessao, data.ip);
+  return json(200, { ...s, csrf: sessao.csrf }, { 'set-cookie': await selarSessao(sessao, env) });
+}
+
+// POST /api/senha  { atual, nova }
+export async function senha({ request, env, data }) {
+  const falta = precisaSessao(data);
+  if (falta) return falta;
+  const { dados, erro: e } = await lerCorpoJson(request);
+  if (e) return erro(400, e, 'Requisição inválida.');
+  const s = await situacao(env, data.sessao, data.ip);
+  if (s.proximo === 'cadastrar_mfa' || s.proximo === 'verificar_mfa') {
+    return erro(403, 'mfa', 'Confirme o autenticador antes de trocar a senha.');
+  }
+
+  const problema = problemaNaSenha(dados.nova, data.sessao.email);
+  if (problema) return erro(400, 'senha_fraca', problema);
+  if (dados.nova === dados.atual) return erro(400, 'senha_igual', 'A senha nova precisa ser diferente da atual.');
+
+  // Reautenticação: a senha atual é conferida, com a mesma espera progressiva do login.
+  const conta = await hashConta(data.sessao.email);
+  const limite = await consultarLimite(env, conta, data.ip);
+  if (limite.espera > 0) return erro(429, 'aguarde', `Muitas tentativas. Tente de novo em ${formatarEspera(limite.espera)}.`);
+  try {
+    await entrarComSenha(env, { email: data.sessao.email, senha: String(dados.atual || ''), ip: data.ip });
+  } catch (falha) {
+    if (falha instanceof ErroSupabase && falha.status < 500) {
+      await registrarTentativa(env, conta, data.ip, false);
+      return erro(401, 'senha_atual', 'A senha atual não confere.');
+    }
+    throw falha;
+  }
+
+  await trocarSenha(env, { accessToken: data.sessao.at, ip: data.ip, novaSenha: dados.nova });
+  await marcarSenhaTrocada(env, data.sessao.uid);
+  // Encerra as outras sessões: quem tinha a senha antiga perde o acesso.
+  // A sessão atual também cai; a pessoa entra de novo com a senha nova.
+  await sair(env, { accessToken: data.sessao.at, ip: data.ip, escopo: 'global' }).catch(() => {});
+  return json(200, { ok: true, proximo: 'entrar' }, { 'set-cookie': cookieApagado() });
+}
+
+// GET /api/uso — o painel economiza requisições quando o consumo do dia passa de 90%.
+export async function uso({ env, data }) {
+  const falta = precisaSessao(data);
+  if (falta) return falta;
+  const r = await consultar(env, data.sessao.at, 'rpc/modo_economia', { metodo: 'POST', corpo: {} });
+  return json(200, { modo_economia: r === true });
+}
+
+// O Supabase devolve o QR como SVG sem codificação dentro de uma data: URI.
+// Caracteres como # quebram a imagem; aqui o SVG é recodificado.
+// Só passa imagem SVG (exibida em <img>, onde scripts não rodam); qualquer outra coisa vira null.
+export function normalizarQr(qr) {
+  if (typeof qr !== 'string' || !qr.startsWith('data:image/svg+xml')) return null;
+  const i = qr.indexOf(',');
+  if (i < 0) return null;
+  const meta = qr.slice(0, i);
+  let corpo = qr.slice(i + 1);
+  if (meta.includes(';base64')) return /^[A-Za-z0-9+/=]+$/.test(corpo) ? qr : null;
+  try {
+    corpo = decodeURIComponent(corpo);
+  } catch {
+    // já estava cru
+  }
+  if (!/^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(corpo)) return null;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(corpo)}`;
+}
+
+export function naoEncontrado() {
+  return erro(404, 'nao_encontrado', 'Rota inexistente.');
+}
+
+function formatarEspera(s) {
+  if (s < 60) return `${s} segundos`;
+  const m = Math.ceil(s / 60);
+  return m === 1 ? '1 minuto' : `${m} minutos`;
+}

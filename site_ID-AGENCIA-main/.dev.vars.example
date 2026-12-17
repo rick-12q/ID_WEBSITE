@@ -1,0 +1,7 @@
+# Copie para .dev.vars (já no .gitignore). Valores abaixo servem para o teste local com o Supabase falso.
+SUPABASE_URL=http://127.0.0.1:54321
+SUPABASE_CHAVE_PUBLICAVEL=sb_publishable_teste
+SUPABASE_CHAVE_SECRETA=sb_secret_teste
+# Gere a sua: node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+SESSAO_CHAVE=BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
+TURNSTILE_SEGREDO=segredo-turnstile

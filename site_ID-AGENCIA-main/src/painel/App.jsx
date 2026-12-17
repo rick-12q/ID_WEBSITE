@@ -1,0 +1,96 @@
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { api, esquecerCsrf, rotaDoPasso } from './api.js';
+import Casca from './Casca.jsx';
+import { Carregando } from './ui.jsx';
+import CadastrarMfa from './telas/CadastrarMfa.jsx';
+import Entrar from './telas/Entrar.jsx';
+import Inicio from './telas/Inicio.jsx';
+import MinhaConta from './telas/MinhaConta.jsx';
+import TrocarSenha from './telas/TrocarSenha.jsx';
+import VerificarMfa from './telas/VerificarMfa.jsx';
+
+const ContextoSessao = createContext(null);
+export const useSessao = () => useContext(ContextoSessao);
+
+export default function App() {
+  const [sessao, setSessao] = useState(undefined); // undefined = carregando; null = sem sessão
+  const navegar = useNavigate();
+
+  const recarregar = useCallback(async () => {
+    try {
+      const s = await api('sessao');
+      setSessao(s);
+      return s;
+    } catch {
+      setSessao(null);
+      return null;
+    }
+  }, []);
+
+  useEffect(() => {
+    recarregar();
+  }, [recarregar]);
+
+  // Depois de cada etapa (login, MFA, senha), vai para o próximo passo que o servidor indicar.
+  const avancar = useCallback(
+    (s) => {
+      setSessao(s && s.proximo ? s : null);
+      navegar(rotaDoPasso(s), { replace: true });
+    },
+    [navegar]
+  );
+
+  const sair = useCallback(
+    async (todos = false) => {
+      try {
+        await api('logout', { metodo: 'POST', corpo: { todos } });
+      } catch {
+        // mesmo com erro de rede, o painel esquece a sessão local
+      }
+      esquecerCsrf();
+      setSessao(null);
+      navegar('/entrar', { replace: true });
+    },
+    [navegar]
+  );
+
+  if (sessao === undefined) return <Carregando texto="Abrindo o painel…" />;
+
+  return (
+    <ContextoSessao.Provider value={{ sessao, recarregar, avancar, sair }}>
+      <Routes>
+        <Route path="/entrar" element={sessao ? <Navigate to={rotaDoPasso(sessao)} replace /> : <Entrar />} />
+        <Route path="/mfa/cadastrar" element={<Etapa passo="cadastrar_mfa"><CadastrarMfa /></Etapa>} />
+        <Route path="/mfa/verificar" element={<Etapa passo="verificar_mfa"><VerificarMfa /></Etapa>} />
+        <Route path="/senha" element={<Etapa passo="trocar_senha"><TrocarSenha obrigatoria /></Etapa>} />
+        <Route path="/admin" element={<Area papel="admin" />}>
+          <Route index element={<Inicio />} />
+          <Route path="configuracoes" element={<MinhaConta />} />
+        </Route>
+        <Route path="/cliente" element={<Area papel="cliente" />}>
+          <Route index element={<Inicio />} />
+          <Route path="conta" element={<MinhaConta />} />
+        </Route>
+        <Route path="*" element={<Navigate to={rotaDoPasso(sessao)} replace />} />
+      </Routes>
+    </ContextoSessao.Provider>
+  );
+}
+
+// Uma etapa só abre quando é exatamente o próximo passo indicado pelo servidor.
+// (A proteção real está na /api e no banco; aqui é só a navegação.)
+function Etapa({ passo, children }) {
+  const { sessao } = useSessao();
+  if (!sessao) return <Navigate to="/entrar" replace />;
+  if (sessao.proximo !== passo) return <Navigate to={rotaDoPasso(sessao)} replace />;
+  return children;
+}
+
+function Area({ papel }) {
+  const { sessao } = useSessao();
+  const local = useLocation();
+  if (!sessao) return <Navigate to="/entrar" replace state={{ de: local.pathname }} />;
+  if (sessao.proximo !== 'pronto' || sessao.papel !== papel) return <Navigate to={rotaDoPasso(sessao)} replace />;
+  return <Casca papel={papel} />;
+}

@@ -1,0 +1,14 @@
+# Monitor de consumo — Worker separado, plano Workers Free.
+# NÃO há configuração de plano pago aqui. Nunca adicionar "usage_model" ou limites pagos.
+name = "id-monitor-consumo"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false   # sem endereço público: só o agendamento executa
+
+[triggers]
+crons = ["7 * * * *"] # minuto 7 de cada hora (1 dos 5 Cron Triggers do plano Free)
+
+[vars]
+LIMITE_DIARIO = "100000"
+# CF_ACCOUNT_ID e SUPABASE_URL: preencher no painel do Cloudflare (Settings > Variables)
+# Segredos: wrangler secret put CF_API_TOKEN / wrangler secret put SUPABASE_CHAVE_SECRETA
