@@ -38,7 +38,9 @@ export async function portao(context) {
     return comCookie(resposta, setCookie);
   } catch (e) {
     console.error('api', url.pathname, e?.status || '', e?.codigo || '', e?.message || e);
-    return erro(500, 'interno', 'Algo deu errado. Tente de novo em instantes.');
+    // Código de diagnóstico (sem dados sensíveis) para identificar a causa sem precisar dos logs.
+    const ref = [url.pathname.replace(/[0-9a-f-]{36}/g, ':id'), e?.status, e?.codigo].filter(Boolean).join(' · ');
+    return erro(500, 'interno', `Algo deu errado. Tente de novo em instantes. (ref: ${ref || e?.name || 'desconhecido'})`);
   }
 }
 
