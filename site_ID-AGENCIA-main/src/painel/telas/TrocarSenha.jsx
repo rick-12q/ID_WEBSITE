@@ -5,7 +5,7 @@ import { api, esquecerCsrf } from '../api.js';
 import { Aviso, Botao, Campo } from '../ui.jsx';
 import Moldura from './Moldura.jsx';
 
-export function FormSenha({ aoConcluir }) {
+export function FormSenha({ aoConcluir, pedirAtual = true }) {
   const [atual, setAtual] = useState('');
   const [nova, setNova] = useState('');
   const [confirma, setConfirma] = useState('');
@@ -32,7 +32,7 @@ export function FormSenha({ aoConcluir }) {
 
   return (
     <form onSubmit={enviar} className="form" noValidate>
-      <Campo rotulo="Senha atual" tipo="password" autoComplete="current-password" value={atual} onChange={(e) => setAtual(e.target.value)} />
+      {pedirAtual && <Campo rotulo="Senha atual" tipo="password" autoComplete="current-password" value={atual} onChange={(e) => setAtual(e.target.value)} />}
       <Campo rotulo="Senha nova" tipo="password" autoComplete="new-password" dica="Pelo menos 10 caracteres, com maiúscula, minúscula, número e símbolo." value={nova} onChange={(e) => setNova(e.target.value)} />
       <Campo rotulo="Repita a senha nova" tipo="password" autoComplete="new-password" value={confirma} onChange={(e) => setConfirma(e.target.value)} />
       <Aviso>{erro}</Aviso>
@@ -52,7 +52,7 @@ export default function TrocarSenha() {
 
   return (
     <Moldura etapa="Primeiro acesso" titulo="Crie a sua *senha*." texto="A senha que você recebeu é temporária. Troque por uma só sua antes de continuar.">
-      <FormSenha aoConcluir={concluido} />
+      <FormSenha aoConcluir={concluido} pedirAtual={false} />
       <button className="texto-link" onClick={() => sair(false)}>Sair</button>
     </Moldura>
   );
