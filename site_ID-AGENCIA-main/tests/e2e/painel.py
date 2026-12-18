@@ -26,7 +26,8 @@ def fase1(nav):
     entrar(page, "duda@id.test", "Senha-da-Duda-2026")
     expect(page).to_have_url(f"{BASE}/painel/admin")
     ok(True, "admin entra só com senha (MFA não é exigido no login)")
-    ok(page.get_by_text("Confirme com o código para ver os clientes").is_visible(), "dashboard em aal1 mostra o pedido de confirmação")
+    expect(page.get_by_text("Confirme com o código para ver os clientes")).to_be_visible()
+    ok(True, "dashboard em aal1 mostra o pedido de confirmação")
     foto(page, "02-admin-aal1")
 
     cookies = {c["name"]: c for c in ctx.cookies()}

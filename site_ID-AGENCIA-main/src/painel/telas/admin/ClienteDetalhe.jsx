@@ -143,6 +143,7 @@ function AbaDados({ cliente, aoSalvar, recarregar }) {
             {cliente.status !== 'arquivado' && <Botao variante="contorno" icone={Archive} onClick={() => setConfirmar('arquivar')}>Arquivar</Botao>}
             <Botao variante="contorno" icone={Trash2} onClick={() => setConfirmar('excluir')}>Excluir</Botao>
           </div>
+          <p>Portabilidade (LGPD): <a href={`/api/exportar?cliente=${cliente.id}`} download>exportar todos os dados deste cliente (JSON)</a>.</p>
         </article>
       </div>
 

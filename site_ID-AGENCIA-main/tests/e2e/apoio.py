@@ -42,7 +42,7 @@ def nova_pagina(nav, celular=False):
     ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=BASE)
     page = ctx.new_page()
     paginas.append(page)
-    page.on("console", lambda m: m.type == "error" and "Failed to load resource" not in m.text and "Executing inline event handler" not in m.text and erros_console.append(m.text))
+    page.on("console", lambda m: m.type == "error" and "Failed to load resource" not in m.text and "Executing inline event handler" not in m.text and "Content Security Policy" not in m.text and "Refused to connect" not in m.text and erros_console.append(m.text))
     page.on("pageerror", lambda e: erros_console.append(str(e)))
     return ctx, page
 

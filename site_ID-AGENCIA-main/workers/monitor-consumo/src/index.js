@@ -67,13 +67,24 @@ export async function registrar(env, agora = new Date()) {
   return { requisicoes, limite, ...(await r.json()) };
 }
 
+// Lembretes de compromissos (próximas 48 h). Idempotente; o painel também gera ao abrir as notificações.
+export async function gerarLembretes(env) {
+  const r = await fetch(`${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/rpc/gerar_lembretes`, {
+    method: 'POST',
+    headers: { apikey: env.SUPABASE_CHAVE_SECRETA, 'content-type': 'application/json' },
+    body: '{}',
+  });
+  if (!r.ok) throw new Error(`Supabase respondeu ${r.status}`);
+  return r.json();
+}
+
 export default {
   async scheduled(_evento, env, ctx) {
     ctx.waitUntil(
-      registrar(env).then(
-        (r) => console.log('consumo', JSON.stringify(r)),
-        (e) => console.error('monitor-consumo', e.message)
-      )
+      Promise.allSettled([
+        registrar(env).then((r) => console.log('consumo', JSON.stringify(r))),
+        gerarLembretes(env).then((n) => console.log('lembretes', n)),
+      ]).then((rs) => rs.filter((x) => x.status === 'rejected').forEach((x) => console.error('monitor-consumo', x.reason?.message)))
     );
   },
   // Sem rota HTTP: o Worker só roda pelo agendamento (não gasta cota com visitas).

@@ -1,5 +1,5 @@
 // Fase 5 e 6 · Métricas, notificações, privacidade (LGPD) e exportação.
-import { eq, rotaAdmin, rotaLogado } from '../base.js';
+import { eq, rotaAdmin, rotaLogado, rotaPropria } from '../base.js';
 import { erro, json } from '../http.js';
 import { consultar, gravar, rpc } from '../supabase.js';
 import { v } from '../validacao.js';
@@ -34,7 +34,7 @@ export const excluirMetricas = rotaAdmin(async ({ env, token, params }) => {
 });
 
 // ------------------------------------------------------------------ notificações
-export const listarNotificacoes = rotaLogado(async ({ env, token, url }) => {
+export const listarNotificacoes = rotaPropria(async ({ env, token, url }) => {
   await rpc(env, token, 'gerar_lembretes').catch(() => null); // idempotente; falha não impede a lista
   const apenasNaoLidas = url.searchParams.get('nao_lidas') === '1';
   const lista = await consultar(env, token, `notificacoes?select=id,tipo,titulo,link,criado_em,lida_em${apenasNaoLidas ? '&lida_em=is.null' : ''}&order=criado_em.desc&limit=100`);
@@ -42,12 +42,12 @@ export const listarNotificacoes = rotaLogado(async ({ env, token, url }) => {
 });
 
 // Leve, para o sino (consulta a cada 60 s com a aba visível).
-export const contarNotificacoes = rotaLogado(async ({ env, token }) => {
+export const contarNotificacoes = rotaPropria(async ({ env, token }) => {
   const lista = await consultar(env, token, 'notificacoes?select=id&lida_em=is.null&limit=100');
   return json(200, { nao_lidas: lista.length });
 });
 
-export const marcarLidas = rotaLogado(async ({ env, token, corpo }) => {
+export const marcarLidas = rotaPropria(async ({ env, token, corpo }) => {
   let ids = null;
   if (corpo.ids !== undefined) {
     if (!Array.isArray(corpo.ids) || corpo.ids.length > 100) return erro(400, 'validacao', 'Lista inválida.');
@@ -61,7 +61,7 @@ export const marcarLidas = rotaLogado(async ({ env, token, corpo }) => {
 const TIPOS_CONSENTIMENTO = ['politica_privacidade', 'cookies_essenciais', 'conteudo_terceiros'];
 export const VERSAO_POLITICA = '2026-12';
 
-export const minhaPrivacidade = rotaLogado(async ({ env, token }) => {
+export const minhaPrivacidade = rotaPropria(async ({ env, token }) => {
   const [consentimentos, solicitacoes] = await Promise.all([
     consultar(env, token, 'consentimentos?select=tipo,aceito,versao,criado_em&order=criado_em.desc&limit=50'),
     consultar(env, token, 'solicitacoes_titular?select=id,tipo,descricao,status,resposta,criado_em,respondido_em&order=criado_em.desc&limit=50'),
@@ -69,14 +69,14 @@ export const minhaPrivacidade = rotaLogado(async ({ env, token }) => {
   return json(200, { consentimentos, solicitacoes, versao_politica: VERSAO_POLITICA });
 });
 
-export const registrarConsentimento = rotaLogado(async ({ env, token, corpo }) => {
+export const registrarConsentimento = rotaPropria(async ({ env, token, corpo }) => {
   const tipo = v.opcao('tipo', corpo.tipo, TIPOS_CONSENTIMENTO);
   const aceito = v.booleano('aceito', corpo.aceito);
   await gravar(env, token, 'consentimentos?select=tipo', 'POST', { tipo, aceito, versao: VERSAO_POLITICA });
   return json(201, { ok: true });
 });
 
-export const criarSolicitacao = rotaLogado(async ({ env, token, corpo }) => {
+export const criarSolicitacao = rotaPropria(async ({ env, token, corpo }) => {
   const tipo = v.opcao('tipo', corpo.tipo, ['correcao', 'exclusao', 'acesso'], { rotulo: 'o tipo' });
   const descricao = v.texto('descricao', corpo.descricao, { obrigatorio: true, max: 2000, multilinha: true, rotulo: 'a descrição' });
   if (!(await rpc(env, token, 'registrar_acao', { p_acao: 'solicitacao_titular', p_limite: 10, p_janela_segundos: 86400 }))) {

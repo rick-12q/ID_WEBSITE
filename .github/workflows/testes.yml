@@ -33,5 +33,6 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q postgresql postgresql-contrib pgtap
       - run: npm run test:banco
+      - run: npm run test:integracao
       - run: npm run build
       - run: npm run build:cloudflare

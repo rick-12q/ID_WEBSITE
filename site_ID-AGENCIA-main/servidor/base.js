@@ -61,7 +61,20 @@ async function executar(context, autorizar, fn, opcoes) {
 }
 
 export const rotaAdmin = (fn, opcoes = {}) => (context) => executar(context, exigirAdmin, fn, opcoes);
-export const rotaLogado = (fn, opcoes = {}) => (context) => executar(context, exigirSessao, fn, opcoes);
+// Dados de clientes: cliente (só os dele, pela RLS) ou admin com MFA confirmado nesta sessão.
+export const rotaLogado = (fn, opcoes = {}) => (context) =>
+  executar(
+    context,
+    async (c) => {
+      const r = await exigirSessao(c);
+      if (r.resposta || r.situacao.papel !== 'admin') return r;
+      return exigirAdmin(c);
+    },
+    fn,
+    opcoes
+  );
+// Dados da própria pessoa (notificações, privacidade): basta a sessão.
+export const rotaPropria = (fn, opcoes = {}) => (context) => executar(context, exigirSessao, fn, opcoes);
 export const rotaCliente = (fn, opcoes = {}) => (context) =>
   executar(
     context,

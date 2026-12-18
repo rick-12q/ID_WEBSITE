@@ -13,7 +13,11 @@ import VerificarMfa from './telas/VerificarMfa.jsx';
 import Clientes from './telas/admin/Clientes.jsx';
 import ClienteDetalhe from './telas/admin/ClienteDetalhe.jsx';
 import { CronogramasAdmin, EstrategiasAdmin } from './telas/admin/Paginas.jsx';
-import { CronogramaCliente, EstrategiasCliente } from './telas/cliente/Paginas.jsx';
+import { ConteudoCliente, CronogramaCliente, EstrategiasCliente, MetricasCliente, RoteirosCliente } from './telas/cliente/Paginas.jsx';
+import { ConteudosAdmin, MetricasAdmin, RoteirosAdmin } from './telas/admin/Paginas.jsx';
+import Aprovacoes from './telas/admin/Aprovacoes.jsx';
+import Notificacoes from './telas/Notificacoes.jsx';
+import { PoliticaPublica, PrivacidadeTitular, SolicitacoesEquipe } from './telas/Privacidade.jsx';
 
 const ContextoSessao = createContext(null);
 export const useSessao = () => useContext(ContextoSessao);
@@ -106,14 +110,27 @@ export default function App() {
           <Route path="clientes/:id/:aba?" element={<ClienteDetalhe />} />
           <Route path="cronogramas" element={<CronogramasAdmin />} />
           <Route path="estrategias" element={<EstrategiasAdmin />} />
+          <Route path="conteudos" element={<ConteudosAdmin />} />
+          <Route path="roteiros" element={<RoteirosAdmin />} />
+          <Route path="metricas" element={<MetricasAdmin />} />
+          <Route path="aprovacoes/videos" element={<Aprovacoes tipo="conteudo" />} />
+          <Route path="aprovacoes/roteiros" element={<Aprovacoes tipo="roteiro" />} />
+          <Route path="notificacoes" element={<Notificacoes />} />
+          <Route path="privacidade" element={<SolicitacoesEquipe />} />
           <Route path="configuracoes" element={<MinhaConta />} />
         </Route>
         <Route path="/cliente" element={<Area papel="cliente" />}>
           <Route index element={<Inicio />} />
           <Route path="cronograma" element={<CronogramaCliente />} />
           <Route path="estrategias" element={<EstrategiasCliente />} />
+          <Route path="conteudo" element={<ConteudoCliente />} />
+          <Route path="roteiros" element={<RoteirosCliente />} />
+          <Route path="metricas" element={<MetricasCliente />} />
+          <Route path="notificacoes" element={<Notificacoes />} />
+          <Route path="privacidade" element={<PrivacidadeTitular />} />
           <Route path="conta" element={<MinhaConta />} />
         </Route>
+        <Route path="/politica-de-privacidade" element={<PoliticaPublica />} />
         <Route path="*" element={<Navigate to={rotaDoPasso(sessao)} replace />} />
       </Routes>
     </ContextoSessao.Provider>

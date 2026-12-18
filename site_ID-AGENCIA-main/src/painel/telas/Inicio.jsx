@@ -73,6 +73,36 @@ function InicioAdmin() {
           )}
           <section className="cartoes dois">
             <article className="cartao">
+              <Rotulo>Próximos compromissos</Rotulo>
+              {r.proximos_compromissos?.length ? (
+                <ul className="lista-compacta">
+                  {r.proximos_compromissos.map((a) => (
+                    <li key={a.id}>
+                      <Link to={`/admin/clientes/${a.cliente_id}/cronograma`}>
+                        <b>{dataCurta(a.data)}{a.horario ? ` · ${a.horario.slice(0, 5)}` : ''}</b> {a.titulo} <span className="mudo">· {a.nome_empresa}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p>Nenhum compromisso agendado.</p>}
+            </article>
+            <article className="cartao">
+              <Rotulo>Atividade recente dos clientes</Rotulo>
+              {r.avaliacoes_recentes?.length ? (
+                <ul className="lista-compacta">
+                  {r.avaliacoes_recentes.map((a) => (
+                    <li key={a.id}>
+                      <Link to={`/admin/clientes/${a.cliente_id}/${a.tipo === 'conteudo' ? 'conteudo' : 'roteiros'}`}>
+                        <b>{a.nome_empresa}</b> {a.decisao === 'aprovado' ? 'aprovou' : 'pediu ajustes em'} “{a.titulo}” <span className="mudo">· {dataCurta(a.criado_em)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p>Nenhuma aprovação ou pedido de ajuste ainda.</p>}
+            </article>
+          </section>
+          <section className="cartoes dois">
+            <article className="cartao">
               <Gauge size={22} aria-hidden="true" />
               <Rotulo>Consumo do plano gratuito</Rotulo>
               {uso ? (
@@ -128,7 +158,19 @@ function InicioCliente() {
             <Indicador icone={Clapperboard} rotulo="Vídeos para aprovar" valor={r.conteudos_pendentes} para="/cliente/conteudo" destaque={r.conteudos_pendentes > 0} />
             <Indicador icone={ScrollText} rotulo="Roteiros para aprovar" valor={r.roteiros_pendentes} para="/cliente/roteiros" destaque={r.roteiros_pendentes > 0} />
             <Indicador icone={CalendarDays} rotulo="Atividades nos próximos 7 dias" valor={r.atividades_semana} para="/cliente/cronograma" />
+            <Indicador icone={Clapperboard} rotulo="Vídeos aprovados" valor={r.conteudos_aprovados} para="/cliente/conteudo" />
+            <Indicador icone={Wrench} rotulo="Ajustes solicitados" valor={r.ajustes_solicitados} />
           </section>
+          {r.atualizacoes?.length > 0 && (
+            <>
+              <h2 className="secao-titulo">Atualizações recentes da equipe</h2>
+              <ul className="lista-compacta">
+                {r.atualizacoes.map((n) => (
+                  <li key={n.id}>{n.link ? <Link to={n.link.replace(/^\/painel/, '')}>{n.titulo}</Link> : n.titulo} <span className="mudo">· {dataCurta(n.criado_em)}</span></li>
+                ))}
+              </ul>
+            </>
+          )}
           <h2 className="secao-titulo">Próximas atividades</h2>
           {r.proximas_atividades.length ? (
             <ul className="lista-simples">

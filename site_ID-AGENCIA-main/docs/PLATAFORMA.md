@@ -1,7 +1,24 @@
-# Plataforma ID — Fase 1 (Fundação)
+# Plataforma ID — Fases 1 a 6
 
 Painel de gestão de clientes da ID, no mesmo projeto do site institucional.
-**Custo: R$ 0.** Nenhum serviço desta fase pede cartão ou faturamento.
+**Custo: R$ 0.** Nenhum serviço usado pede cartão ou faturamento. Sem e-mail transacional (só notificações dentro do painel).
+
+## O que o painel faz
+
+| Fase | Equipe ID (admin) | Cliente |
+| --- | --- | --- |
+| 1 | Login, sessão segura, MFA **sob demanda** (código pedido só antes de ver/alterar dados de clientes) | Login, troca obrigatória da senha temporária |
+| 2 | Clientes (busca, filtro, cadastro, cores, Instagram, logo privada), acesso único por cliente com senha temporária, nova senha, suspender/reativar/arquivar/excluir sem dados, histórico, dashboard | Dashboard com a própria marca |
+| 3 | Cronograma (quadro com arrastar + “Mover para”, calendário), Estratégias (colar HTML da IA, pré-visualizar isolado, rascunho, publicar, tirar do ar, versões, restaurar), prompts e modelos (Brandbook, Diagnóstico ID) | Cronograma e estratégias publicadas, com botões de copiar funcionando |
+| 4 | Conteúdo mensal (grade, link do Drive, legenda, formato), roteiros, notas internas, visão de aprovações | Aprovar / pedir ajustes (comentário obrigatório), comentários, histórico de versões |
+| 5 | Métricas manuais (gráfico, comparação de períodos, CSV), notificações, lembretes de compromissos | Métricas, notificações (sino), atualizações recentes |
+| 6 | Solicitações LGPD (responder), exportação dos dados de um cliente | Política de privacidade, preferências, solicitações, baixar os próprios dados |
+
+### MFA sob demanda
+O login não pede código. O banco continua exigindo `aal2` em `is_admin()` (nada foi afrouxado): toda rota de dados de clientes chamada por admin em `aal1` responde `403 mfa_necessario`, o painel abre o modal do código (ou do cadastro do autenticador, na primeira vez), a sessão sobe para `aal2` e a operação é repetida. Operações com a chave secreta (criar acesso, nova senha, bloquear login) só acontecem depois de o banco confirmar `is_admin()` com o token da própria admin.
+
+### Visualizador isolado (Brandbook / Diagnóstico)
+O HTML colado nunca entra no documento do painel. Vai por `postMessage` para `/visualizador/`, carregado em `<iframe sandbox="allow-scripts">` (origem opaca: sem cookies, sem localStorage, sem acesso ao painel nem à /api). Lá ele é lido de forma inerte, os botões `copyHex(this)` / `copyCode('id', this)` / `data-copiar` viram atributos de dados, e o DOMPurify remove scripts, handlers, iframes, formulários e URLs perigosas. A CSP do visualizador só permite o próprio script. Copiar e abrir link externo são pedidos validados (canal aleatório, origem, tipo e tamanho) que o painel atende — link externo com confirmação. Avisos de CSP no console do visualizador (“inline event handler… blocked”) são a segunda camada bloqueando, não erro.
 
 ## Arquitetura
 
@@ -28,9 +45,13 @@ Navegador ──► Cloudflare Pages ──► arquivos estáticos (site + /pain
 | `servidor/` | Lógica da camada /api: sessão, cripto, CSRF, Supabase, limites |
 | `supabase/migrations/` | Esquema do banco, RLS e funções de segurança |
 | `workers/monitor-consumo/` | Worker agendado que mede o consumo do Cloudflare |
-| `tests/unit/` | Testes da camada /api e do monitor (Vitest) |
-| `tests/db/` | Testes de RLS (pgTAP) |
-| `tests/e2e/` | Teste de ponta a ponta no navegador |
+| `src/visualizador/` + `visualizador/` | Visualizador isolado de Brandbook/Diagnóstico |
+| `src/painel/modelos/`, `src/painel/prompts.js` | Modelo do Diagnóstico ID, Brandbook de referência e prompts |
+| `tests/unit/` | Camada /api, monitor e limpeza do HTML (Vitest) |
+| `tests/db/` | RLS e funções do banco (pgTAP) |
+| `tests/integracao/` | Rotas /api contra Postgres real com as migrações (RLS de verdade) |
+| `tests/suporte/supabase-local.mjs` | Auth/PostgREST/Storage mínimos sobre Postgres, só para testes |
+| `tests/e2e/` | Ponta a ponta no navegador (Chromium) |
 | `public/_headers`, `_redirects`, `_routes.json` | Cabeçalhos de segurança, rota do painel, funções só em /api/* |
 
 ## Rodar localmente (sem nenhum serviço pago)
@@ -41,6 +62,7 @@ Requisitos: Node 20+, Postgres 15+ com pgTAP (para os testes do banco), Python 3
 npm ci
 npm test               # camada /api e monitor (Vitest)
 npm run test:banco     # migrações + RLS num Postgres temporário (pgTAP)
+npm run test:integracao # rotas /api + Postgres real (sobe um Postgres temporário)
 npm run dev            # site em http://localhost:5173/ID_WEBSITE/
 ```
 
@@ -55,14 +77,10 @@ npx wrangler pages dev dist --port 8788
 
 ### Teste de ponta a ponta
 
-Usa um Supabase falso local (não precisa de conta):
+Postgres temporário + Supabase local (RLS real) + funções no wrangler + Chromium:
 
 ```bash
-cp .dev.vars.example .dev.vars    # SUPABASE_URL=http://127.0.0.1:54321 e as chaves de teste do arquivo
-npm run build:cloudflare
-node tests/e2e/servidor-supabase-falso.mjs &      # reinicie antes de cada execução
-npx wrangler pages dev dist --port 8788 &
-python3 tests/e2e/fluxo_painel.py /tmp/capturas
+bash scripts/e2e.sh /tmp/capturas   # salva capturas de tela em /tmp/capturas
 ```
 
 ## Variáveis e segredos
@@ -91,10 +109,12 @@ python3 tests/e2e/fluxo_painel.py /tmp/capturas
 2. **Authentication → Sign In / Providers**: desligar *Allow new users to sign up* (ninguém cria conta sozinho).
 3. **Authentication → Rate Limits**: ligar *Enable IP address forwarding* (`Sb-Forwarded-For`).
 4. **Settings → API Keys**: criar uma chave publicável e uma secreta do formato novo (`sb_publishable_…` / `sb_secret_…`).
-5. **SQL Editor**: rodar `supabase/migrations/20261217000100_fundacao.sql`.
+5. **SQL Editor**: rodar as migrações **em ordem**, uma de cada vez (todas aditivas: não apagam nada):
+   `20261217000100_fundacao.sql` (já rodada) → `20261218000100_fase2_clientes.sql` → `20261219000100_fase3_operacao.sql` → `20261220000100_fase4_conteudo.sql` → `20261221000100_fase5_notificacoes.sql` → `20261222000100_fase6_lgpd.sql`.
+   A da Fase 2 cria o bucket privado `logos` (Storage, 1 GB grátis) e as políticas dele.
 6. **Authentication → Users → Add user**: criar as contas da Duda e da Isa (cada uma define a própria senha).
 7. **SQL Editor**: `select public.promover_admin('email-da-duda', 'Duda');` e o mesmo para a Isa.
-8. No primeiro login, cada uma cadastra o autenticador (MFA) — obrigatório.
+8. O autenticador (MFA) é pedido na primeira operação com dados de clientes, não no login.
 
 ### Cloudflare (plano Free)
 1. **Workers & Pages → Create → Pages → Connect to Git**: repositório `ID_WEBSITE`.
@@ -115,6 +135,8 @@ Ligar MFA nas contas de Supabase, Cloudflare e GitHub de quem administra.
 | Cron Triggers | 5 por conta | 1 | — |
 | Turnstile | desafios ilimitados, 20 widgets | 1 widget | — |
 | Supabase banco | 500 MB | pequeno | aviso + carência, depois restrição. Sem cobrança. |
+| Supabase Storage (logos) | 1 GB | logos ≤ 2 MB | idem |
+| Vídeos | Google Drive de quem envia | — | o painel guarda só o ID do arquivo |
 | Supabase usuários | 50.000 ativos/mês | dezenas | idem |
 
 O painel avisa as admins em 50%, 75% e 90% do limite diário do Cloudflare. A partir de 90%, o painel passa a economizar requisições.
@@ -132,6 +154,19 @@ O painel avisa as admins em 50%, 75% e 90% do limite diário do Cloudflare. A pa
 - Mensagem de erro idêntica para e-mail inexistente e senha errada.
 - CSRF: SameSite=Strict + Origin + Sec-Fetch-Site + token sincronizador.
 - CSP estrita no painel, `frame-ancestors 'none'`, sem script inline.
+- Cliente não aprova item de outro, não aprova duas vezes a mesma versão, não comenta fora do que é dele; admin não aprova “pelo cliente”.
+- Notas internas e rascunhos de estratégia nunca saem para o cliente (RLS).
+- Logo: tipo real conferido pelos bytes (PNG/JPG/WebP), 2 MB, bucket privado, servida com `nosniff` e CSP `sandbox`.
+- Link do Drive: só `drive.google.com`/`docs.google.com`; o player só carrega depois do clique.
+- Exportação: cliente exporta só os próprios dados, mesmo pedindo outro id.
+
+## Limitações conhecidas
+
+- Métricas são lançadas à mão (sem API da Meta, que exigiria app aprovado); a coluna `origem` já prevê `meta_api`.
+- Lembretes de compromissos são gerados quando alguém abre as notificações ou, se o Worker de monitoramento estiver publicado, de hora em hora.
+- Exclusão definitiva de cliente com dados: só pelo SQL Editor, com `set local app.exclusao_definitiva = 'sim'` (proteção contra exclusão acidental). Rotina de retenção (90 dias após o fim do contrato) é manual.
+- Testes de navegador rodados em Chromium; Firefox/Safari não testados automaticamente.
+- Vídeos do Drive precisam estar como “Qualquer pessoa com o link → Leitor”.
 
 ## Regras para as próximas migrações
 

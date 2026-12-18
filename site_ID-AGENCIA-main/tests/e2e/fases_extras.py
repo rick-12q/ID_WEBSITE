@@ -59,7 +59,7 @@ def fase3(nav):
     P.foto(page, "21-cronograma-calendario")
 
     # Estratégias
-    page.get_by_role("link", name="Estratégias").click()
+    page.goto(f"{P.BASE}/painel/admin/estrategias")
     page.get_by_label("Cliente").select_option(label="Clínica Aurora")
     page.get_by_role("button", name=re.compile("^Brandbook")).click()
     page.get_by_label("HTML gerado pela IA").fill(BRANDBOOK_ID)
@@ -151,3 +151,62 @@ def fase3(nav):
 
 
 FASES = [fase3]
+
+
+def fase4a6(nav):
+    ctx, page = P.admin_logada(nav)
+    page.goto(f"{P.BASE}/painel/admin/conteudos")
+    page.get_by_label("Cliente").select_option(label="Clínica Aurora")
+    page.get_by_role("button", name="Novo post").click()
+    d = page.locator("dialog.modal[open]")
+    d.get_by_label("Título *").fill("Reels de boas-vindas")
+    d.get_by_label("Link do vídeo no Google Drive").fill("https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view")
+    d.get_by_label("Legenda").fill("Bem-vindos à Aurora!")
+    d.get_by_role("button", name="Criar").click()
+    expect(page.locator(".post")).to_have_count(1)
+    P.foto(page, "30-conteudo-admin")
+    page.goto(f"{P.BASE}/painel/admin/metricas")
+    page.get_by_label("Cliente").select_option(label="Clínica Aurora")
+    for mes, seg in (("2026-11", "1200"), ("2026-12", "1500")):
+        page.get_by_role("button", name="Lançar mês").click()
+        d = page.locator("dialog.modal[open]")
+        d.get_by_label("Mês *").fill(mes)
+        d.get_by_label("Seguidores").fill(seg)
+        d.get_by_role("button", name="Salvar").click()
+        expect(page.locator("dialog.modal[open]")).to_have_count(0)
+    expect(page.locator("svg.grafico circle")).to_have_count(2)
+    P.ok("+25%" in page.locator(".tabela").first.inner_text(), "comparação de períodos calcula a variação")
+    P.foto(page, "31-metricas")
+    ctx.close()
+
+    ctx, page = P.cliente_logado(nav)
+    expect(page.locator(".sino-desktop .sino-contagem")).to_be_visible()
+    P.ok(True, "cliente recebe notificação (sino)")
+    page.get_by_role("link", name="Conteúdo mensal").click()
+    page.locator(".post").first.click()
+    d = page.locator("dialog.modal[open]")
+    P.ok(d.locator("iframe").count() == 0, "vídeo do Drive só carrega após clique")
+    d.get_by_role("button", name="Solicitar ajustes").click()
+    d.get_by_label("O que precisa mudar? *").fill("Trocar a música de fundo")
+    d.get_by_role("button", name="Enviar pedido de ajuste").click()
+    expect(d.get_by_text("Ajustes solicitados").first).to_be_visible()
+    P.ok(True, "cliente pede ajuste com comentário")
+    P.foto(page, "32-cliente-ajuste")
+    page.goto(f"{P.BASE}/painel/cliente/privacidade")
+    page.get_by_label("Descreva o pedido *").fill("Quero uma cópia dos meus dados.")
+    page.get_by_role("button", name="Enviar solicitação").click()
+    expect(page.get_by_text("Solicitação enviada")).to_be_visible()
+    P.ok(True, "titular envia solicitação LGPD")
+    ctx.close()
+
+    ctx, page = P.admin_logada(nav)
+    page.goto(f"{P.BASE}/painel/admin/aprovacoes/videos?status=ajustes")
+    expect(page.get_by_text("Reels de boas-vindas")).to_be_visible()
+    P.ok(True, "equipe vê o pedido de ajuste na visão de aprovações")
+    page.goto(f"{P.BASE}/painel/admin/privacidade")
+    expect(page.get_by_text("Quero uma cópia dos meus dados.")).to_be_visible()
+    P.ok(True, "equipe vê a solicitação LGPD")
+    ctx.close()
+
+
+FASES.append(fase4a6)
