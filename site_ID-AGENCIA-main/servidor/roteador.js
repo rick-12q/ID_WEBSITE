@@ -17,6 +17,15 @@ export function registrar(metodo, padrao, funcao) {
   TABELA.push({ metodo, regex, nomes, funcao });
 }
 
+// As rotas da Fase 1 também têm arquivo próprio em functions/api (que tem prioridade no Pages);
+// registrá-las aqui permite testar tudo pelo mesmo despachante.
+registrar('POST', '/api/login', rotas.login);
+registrar('GET', '/api/sessao', rotas.sessaoAtual);
+registrar('POST', '/api/logout', rotas.logout);
+registrar('POST', '/api/senha', rotas.senha);
+registrar('GET', '/api/uso', rotas.uso);
+registrar('POST', '/api/mfa/cadastrar', rotas.mfaCadastrar);
+registrar('POST', '/api/mfa/verificar', rotas.mfaVerificar);
 registrar('GET', '/api/mfa/estado', rotas.mfaEstado);
 
 export async function despachar(context) {
