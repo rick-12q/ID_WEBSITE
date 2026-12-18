@@ -210,3 +210,26 @@ def fase4a6(nav):
 
 
 FASES.append(fase4a6)
+
+
+def site_e_painel(nav):
+    for celular in (False, True):
+        ctx, page = P.nova_pagina(nav, celular)
+        page.goto(f"{P.BASE}/")
+        expect(page.locator(".topo-cliente")).to_be_visible()
+        P.foto(page, f"40-site-deslogado-{'cel' if celular else 'pc'}")
+        ctx.close()
+        ctx, page = P.cliente_logado(nav, celular=celular)
+        if celular:
+            page.get_by_role("button", name="Abrir menu").click()
+        page.get_by_role("link", name="Voltar para o site").click()
+        expect(page.locator(".topo-cliente.logado .avatar")).to_be_visible()
+        P.ok(True, f"site mostra a marca de quem está logado ({'celular' if celular else 'pc'})")
+        P.foto(page, f"41-site-logado-{'cel' if celular else 'pc'}")
+        page.locator(".topo-cliente").click()
+        expect(page).to_have_url(f"{P.BASE}/painel/cliente")
+        P.ok(True, "botão do topo volta ao painel")
+        ctx.close()
+
+
+FASES.append(site_e_painel)

@@ -627,3 +627,4 @@ a.indicador:hover { transform: none; background: var(--superficie); }
 .indicador.destaque .indicador-rotulo { color: var(--mudo); }
 .cartoes.dois + .cartoes.dois { margin-top: 18px; }
 .cartoes.dois:has(> .cartao:only-child) { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+.voltar-site { text-decoration: none; color: var(--mudo); }
