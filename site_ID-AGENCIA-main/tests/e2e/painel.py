@@ -173,12 +173,69 @@ def fase2(nav):
     ctx.close()
 
 
+def sessao(nav):
+    """Itens do antigo fluxo_painel.py que continuam valendo."""
+    # Troca obrigatória: não dá para pular; senha fraca é recusada
+    ctx, page = admin_logada(nav)
+    page.goto(f"{BASE}/painel/admin/clientes")
+    page.get_by_text("Café Bruma").click()
+    page.get_by_role("tab", name="Acesso").click()
+    page.get_by_role("button", name="Gerar nova senha").click()
+    page.locator("dialog.modal[open]").get_by_role("button", name="Gerar").click()
+    temp = page.locator("dialog.modal[open] .senha-revelada code").inner_text()
+    ctx.close()
+    ctx, page = nova_pagina(nav)
+    entrar(page, "bruno@bruma.test", temp)
+    expect(page).to_have_url(f"{BASE}/painel/senha")
+    page.goto(f"{BASE}/painel/cliente")
+    expect(page).to_have_url(f"{BASE}/painel/senha")
+    ok(True, "não dá para pular a troca de senha indo direto ao painel")
+    page.get_by_label("Senha atual").fill(temp)
+    page.get_by_label("Senha nova", exact=True).fill("curta")
+    page.get_by_label("Repita a senha nova").fill("curta")
+    page.get_by_role("button", name="Salvar senha nova").click()
+    expect(page.get_by_role("alert").first).to_contain_text("10 caracteres")
+    ok(True, "senha fraca é recusada pelo servidor")
+    ctx.close()
+
+    # Recarregar mantém a sessão; sair apaga o cookie
+    ctx, page = cliente_logado(nav)
+    page.goto(f"{BASE}/painel/cliente/conta")
+    page.reload()
+    expect(page).to_have_url(f"{BASE}/painel/cliente/conta")
+    ok(True, "recarregar a página mantém a sessão")
+    page.get_by_role("button", name="Sair", exact=True).click()
+    expect(page).to_have_url(f"{BASE}/painel/entrar")
+    ok(all(c["name"] != "__Host-id_sessao" for c in ctx.cookies()), "sair apaga o cookie de sessão")
+    page.goto(f"{BASE}/painel/cliente")
+    expect(page).to_have_url(f"{BASE}/painel/entrar")
+    ok(True, "depois de sair, o painel volta para o login")
+    page.goto(f"{BASE}/")
+    ok(page.title() == "ID · Agência Identidade", "site público abre com o título original")
+    ctx.close()
+
+    # Por último: as falhas de login ativam a espera progressiva para este IP.
+    ctx, page = nova_pagina(nav)
+    for _ in range(3):
+        page.goto(f"{BASE}/painel/entrar")
+        page.get_by_label("E-mail").fill("ninguem@teste.test")
+        page.get_by_label("Senha", exact=True).fill("senha-errada-xx")
+        page.get_by_role("button", name="Entrar").click()
+        page.wait_for_timeout(400)
+    texto = page.locator(".acesso-caixa").inner_text()
+    ok("E-mail ou senha incorretos." in texto, "senha errada mostra mensagem genérica")
+    ok("anti-robô" in texto, "após 3 erros, a tela pede a verificação anti-robô")
+    ctx.close()
+
+
+
 FASES = [fase1, fase2]
 try:
     import fases_extras  # fases 3–6, mesmo diretório
     FASES += fases_extras.FASES
 except ImportError:
     pass
+FASES.append(sessao)
 
 with sync_playwright() as p:
     nav = p.chromium.launch()

@@ -31,7 +31,7 @@ $$;
 revoke all on function public.cliente_tem_dados(uuid) from public, anon, authenticated;
 
 create function public.impedir_exclusao_com_dados() returns trigger
-language plpgsql set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 begin
   if coalesce(current_setting('app.exclusao_definitiva', true), '') <> 'sim'
      and public.cliente_tem_dados(old.id) then

@@ -22,3 +22,7 @@ Thumbs.db
 # Segredos locais do wrangler
 .dev.vars
 .wrangler/
+
+# Python
+__pycache__/
+*.py[cod]
