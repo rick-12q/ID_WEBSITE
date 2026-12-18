@@ -4,7 +4,7 @@ select plan(5);
 select is((select count(*)::int from pg_tables t join pg_class c on c.relname = t.tablename and c.relnamespace = 'public'::regnamespace
            where t.schemaname = 'public' and not c.relrowsecurity), 0, 'RLS ligada em todas as tabelas de public');
 select is((select count(*)::int from information_schema.role_table_grants where table_schema = 'public' and grantee = 'anon'
-           and table_name::regclass not in (select objid::regclass from pg_depend where deptype = 'e' and classid = 'pg_class'::regclass)), 0,
+           and format('public.%I', table_name)::regclass not in (select objid::regclass from pg_depend where deptype = 'e' and classid = 'pg_class'::regclass)), 0,
           'anon não tem privilégio em nenhuma tabela');
 select is((select count(*)::int from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prorettype <> 'trigger'::regtype
            and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e') and has_function_privilege('anon', p.oid, 'execute')), 0,
