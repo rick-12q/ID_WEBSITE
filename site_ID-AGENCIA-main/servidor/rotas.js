@@ -160,19 +160,26 @@ export async function senha({ request, env, data }) {
   if (e) return erro(400, e, 'Requisição inválida.');
   const problema = problemaNaSenha(dados.nova, data.sessao.email);
   if (problema) return erro(400, 'senha_fraca', problema);
-  if (dados.nova === dados.atual) return erro(400, 'senha_igual', 'A senha nova precisa ser diferente da atual.');
+  if (dados.atual && dados.nova === dados.atual) return erro(400, 'senha_igual', 'A senha nova precisa ser diferente da atual.');
 
-  const conta = await hashConta(data.sessao.email);
-  const limite = await consultarLimite(env, conta, data.ip);
-  if (limite.espera > 0) return erro(429, 'aguarde', `Muitas tentativas. Tente de novo em ${formatarEspera(limite.espera)}.`);
-  try {
-    await entrarComSenha(env, { email: data.sessao.email, senha: String(dados.atual || ''), ip: data.ip });
-  } catch (falha) {
-    if (falha instanceof ErroSupabase && falha.status < 500) {
-      await registrarTentativa(env, conta, data.ip, false);
-      return erro(401, 'senha_atual', 'A senha atual não confere.');
+  // Primeiro acesso: a pessoa acabou de entrar com a senha temporária (sessão com menos de 30 min),
+  // então não pedimos a senha atual de novo. Fora disso, a senha atual é conferida.
+  const s = await situacao(env, data.sessao, data.ip);
+  const primeiroAcesso = s.proximo === 'trocar_senha' && Date.now() - (data.sessao.ini || 0) < 30 * 60 * 1000;
+  if (!primeiroAcesso) {
+    const conta = await hashConta(data.sessao.email);
+    const limite = await consultarLimite(env, conta, data.ip);
+    if (limite.espera > 0) return erro(429, 'aguarde', `Muitas tentativas. Tente de novo em ${formatarEspera(limite.espera)}.`);
+    try {
+      await entrarComSenha(env, { email: data.sessao.email, senha: String(dados.atual || '').trim(), ip: data.ip });
+    } catch (falha) {
+      if (falha instanceof ErroSupabase && falha.status === 429) return erro(429, 'aguarde', 'Muitas tentativas seguidas. Aguarde alguns minutos.');
+      if (falha instanceof ErroSupabase && falha.status < 500) {
+        await registrarTentativa(env, conta, data.ip, false);
+        return erro(401, 'senha_atual', 'A senha atual não confere.');
+      }
+      throw falha;
     }
-    throw falha;
   }
 
   try {

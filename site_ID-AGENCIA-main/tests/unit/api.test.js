@@ -337,7 +337,13 @@ describe('troca de senha', () => {
     const s = await chamar('POST', '/api/senha', { cookie: r.cookie, csrf: r.corpo.csrf, corpo: { atual: 'senha-temporaria-1', nova: '123' } });
     expect(s.status).toBe(400);
   });
-  it('exige a senha atual correta', async () => {
+  it('primeiro acesso (sessão recente) não pede a senha atual de novo', async () => {
+    const r = await entrar();
+    const s = await chamar('POST', '/api/senha', { cookie: r.cookie, csrf: r.corpo.csrf, corpo: { nova: 'uma-senha-bem-nova-2027' } });
+    expect(s.status).toBe(200);
+  });
+  it('fora do primeiro acesso, exige a senha atual correta', async () => {
+    sb.estado.usuarios['cliente@teste.local'].perfil.precisa_trocar_senha = false;
     const r = await entrar();
     const s = await chamar('POST', '/api/senha', { cookie: r.cookie, csrf: r.corpo.csrf, corpo: { atual: 'errada', nova: 'uma-senha-bem-nova-2027' } });
     expect(s.status).toBe(401);

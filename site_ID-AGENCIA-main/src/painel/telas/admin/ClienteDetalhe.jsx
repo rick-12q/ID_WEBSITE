@@ -335,7 +335,7 @@ function SenhaRevelada({ email, senha_temporaria, aoFechar }) {
   const [copiado, setCopiado] = useState(false);
   async function copiar() {
     try {
-      await navigator.clipboard.writeText(`Login: ${email}\nSenha temporária: ${senha_temporaria}`);
+      await navigator.clipboard.writeText(senha_temporaria);
       setCopiado(true);
     } catch {
       setCopiado(false);
@@ -346,7 +346,7 @@ function SenhaRevelada({ email, senha_temporaria, aoFechar }) {
       <div className="senha-revelada">
         <p>Login: {email}</p>
         <code>{senha_temporaria}</code>
-        <Botao variante="claro" icone={copiado ? Check : Copy} onClick={copiar}>{copiado ? 'Copiado' : 'Copiar login e senha'}</Botao>
+        <Botao variante="claro" icone={copiado ? Check : Copy} onClick={copiar}>{copiado ? 'Copiado' : 'Copiar senha'}</Botao>
       </div>
       <div className="modal-acoes">
         <Botao onClick={aoFechar}>Pronto</Botao>
