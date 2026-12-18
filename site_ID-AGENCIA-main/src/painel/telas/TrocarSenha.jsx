@@ -33,7 +33,7 @@ export function FormSenha({ aoConcluir }) {
   return (
     <form onSubmit={enviar} className="form" noValidate>
       <Campo rotulo="Senha atual" tipo="password" autoComplete="current-password" value={atual} onChange={(e) => setAtual(e.target.value)} />
-      <Campo rotulo="Senha nova" tipo="password" autoComplete="new-password" dica="Pelo menos 10 caracteres. Uma frase curta funciona bem." value={nova} onChange={(e) => setNova(e.target.value)} />
+      <Campo rotulo="Senha nova" tipo="password" autoComplete="new-password" dica="Pelo menos 10 caracteres, com maiúscula, minúscula, número e símbolo." value={nova} onChange={(e) => setNova(e.target.value)} />
       <Campo rotulo="Repita a senha nova" tipo="password" autoComplete="new-password" value={confirma} onChange={(e) => setConfirma(e.target.value)} />
       <Aviso>{erro}</Aviso>
       <Botao type="submit" carregando={enviando} icone={KeyRound} className="largo">Salvar senha nova</Botao>

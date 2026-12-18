@@ -2,6 +2,7 @@
 import { confirmarAdminNoBanco } from '../autorizacao.js';
 import { eq, rotaAdmin, rotaCliente, rotaLogado } from '../base.js';
 import { erro, json, lerCorpoBinario } from '../http.js';
+import { erroAoTrocarSenha } from '../rotas.js';
 import {
   atualizarUsuarioAuth,
   baixarArquivo,
@@ -188,7 +189,13 @@ export const novaSenhaTemporaria = rotaAdmin(async ({ env, token, params, data }
   const acesso = (await rpc(env, token, 'acesso_do_cliente', { p_cliente_id: id }))?.[0];
   if (!acesso) return erro(404, 'sem_acesso', 'Este cliente ainda não tem acesso.');
   const senha = senhaTemporaria();
-  await atualizarUsuarioAuth(env, acesso.user_id, { password: senha });
+  try {
+    await atualizarUsuarioAuth(env, acesso.user_id, { password: senha });
+  } catch (falha) {
+    const r = erroAoTrocarSenha(falha);
+    if (r) return r;
+    throw falha;
+  }
   await rpc(env, token, 'exigir_troca_de_senha', { p_cliente_id: id });
   return json(200, { email: acesso.email, senha_temporaria: senha }, { 'cache-control': 'no-store' });
 });
