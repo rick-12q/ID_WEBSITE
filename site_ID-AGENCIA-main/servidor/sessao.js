@@ -75,7 +75,13 @@ export async function situacao(env, sessao, ip) {
     `perfis?select=papel,nome,cliente_id,precisa_trocar_senha&user_id=eq.${encodeURIComponent(sessao.uid)}`
   );
   const perfil = perfis?.[0];
-  if (!perfil) return { proximo: 'sem_acesso' };
+  if (!perfil) {
+    // Conta criada pelo próprio cliente, esperando a aprovação da equipe.
+    const pedidos = await consultar(env, sessao.at, `pedidos_acesso?select=nome,empresa,status&user_id=eq.${encodeURIComponent(sessao.uid)}`).catch(() => null);
+    const pedido = pedidos?.[0];
+    if (pedido?.status === 'pendente') return { papel: 'cliente', nome: pedido.nome, empresa: pedido.empresa, proximo: 'aguardando_aprovacao' };
+    return { proximo: 'sem_acesso' };
+  }
 
   if (perfil.papel !== 'admin') {
     // Cliente suspenso ou arquivado: a RLS não devolve o próprio cliente.

@@ -256,3 +256,26 @@ export const verLogo = rotaLogado(async ({ env, token, params, situacao }) => {
     },
   });
 });
+
+// ------------------------------------------------------------------ pedidos de acesso (cadastro do próprio cliente)
+export const listarPedidos = rotaAdmin(async ({ env, token }) => {
+  const pedidos = await consultar(env, token, 'pedidos_acesso?select=id,nome,empresa,email,telefone,status,criado_em&status=eq.pendente&order=criado_em.asc&limit=200');
+  return json(200, { pedidos });
+});
+
+export const aprovarPedido = rotaAdmin(async ({ env, token, params, corpo }) => {
+  const id = v.uuid('id', params.id);
+  const cliente = v.uuid('cliente_id', corpo.cliente_id, { obrigatorio: false });
+  const clienteId = await rpc(env, token, 'aprovar_pedido_acesso', { p_id: id, p_cliente_id: cliente });
+  return json(200, { cliente_id: clienteId });
+});
+
+export const recusarPedido = rotaAdmin(async ({ env, token, params, data }) => {
+  const id = v.uuid('id', params.id);
+  const userId = await rpc(env, token, 'recusar_pedido_acesso', { p_id: id });
+  // O banco confirmou que é admin e devolveu a conta recusada: ela é excluída do Auth.
+  if (userId && (await confirmarAdminNoBanco(env, data.sessao))) {
+    await excluirUsuarioAuth(env, userId).catch((e) => console.error('excluir recusado', e?.status));
+  }
+  return json(200, { ok: true });
+});

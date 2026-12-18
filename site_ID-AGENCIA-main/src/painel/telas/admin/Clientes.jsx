@@ -1,9 +1,9 @@
-import { Plus, Search, Users } from 'lucide-react';
+import { Check, Plus, Search, UserPlus, Users, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, qs } from '../../api.js';
 import { LogoCliente } from '../../componentes.jsx';
-import { Aviso, Botao, Campo, CampoCor, Carregando, ErroCarga, Modal, Rotulo, Selo, Titulo, Vazio, useApi } from '../../ui.jsx';
+import { Aviso, Botao, Campo, CampoCor, Carregando, Confirmar, ErroCarga, Modal, Rotulo, Seletor, Selo, Titulo, Vazio, dataHora, useApi } from '../../ui.jsx';
 
 const FILTROS = [
   { id: '', rotulo: 'Ativos e suspensos' },
@@ -40,6 +40,8 @@ export default function Clientes() {
           <Botao icone={Plus} onClick={() => setCriando(true)}>Novo cliente</Botao>
         </div>
       </header>
+
+      <PedidosAcesso aoMudar={recarregar} />
 
       <div className="barra-filtros">
         <label className="busca">
@@ -131,6 +133,92 @@ function NovoCliente({ aoFechar }) {
           <Botao type="submit" carregando={enviando}>Cadastrar</Botao>
         </div>
       </form>
+    </Modal>
+  );
+}
+
+// Contas criadas pelos próprios clientes, aguardando aprovação.
+function PedidosAcesso({ aoMudar }) {
+  const { dados, recarregar } = useApi('admin/pedidos');
+  const clientes = useApi('clientes?status=ativo');
+  const [aprovando, setAprovando] = useState(null);
+  const [recusando, setRecusando] = useState(null);
+  const pedidos = dados?.pedidos || [];
+  if (!pedidos.length) return null;
+  const semAcesso = (clientes.dados?.clientes || []).filter((c) => c.acesso === 'sem_acesso');
+  const atualizar = () => {
+    recarregar();
+    clientes.recarregar();
+    aoMudar();
+  };
+  return (
+    <section className="pedidos" aria-label="Pedidos de acesso">
+      <h2 className="secao-titulo"><UserPlus size={20} aria-hidden="true" /> Pedidos de acesso <span className="aba-contagem">{pedidos.length}</span></h2>
+      <ul className="lista-pedidos">
+        {pedidos.map((p) => (
+          <li key={p.id}>
+            <div>
+              <strong>{p.empresa}</strong>
+              <span className="mudo">{p.nome} · {p.email}{p.telefone ? ` · ${p.telefone}` : ''} · pediu em {dataHora(p.criado_em)}</span>
+            </div>
+            <div className="linha-botoes">
+              <Botao variante="contorno" icone={X} onClick={() => setRecusando(p)}>Recusar</Botao>
+              <Botao icone={Check} onClick={() => setAprovando(p)}>Aprovar</Botao>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {aprovando && <AprovarPedido pedido={aprovando} clientes={semAcesso} aoFechar={() => setAprovando(null)} aoConcluir={() => { setAprovando(null); atualizar(); }} />}
+      {recusando && (
+        <Confirmar
+          titulo="Recusar pedido?"
+          texto={`A conta de ${recusando.email} será excluída. A pessoa pode se cadastrar de novo depois.`}
+          rotuloConfirmar="Recusar e excluir"
+          perigo
+          aoConfirmar={async () => {
+            await api(`admin/pedidos/${recusando.id}/recusar`, { metodo: 'POST' });
+            atualizar();
+          }}
+          aoFechar={() => setRecusando(null)}
+        />
+      )}
+    </section>
+  );
+}
+
+function AprovarPedido({ pedido, clientes, aoFechar, aoConcluir }) {
+  const navegar = useNavigate();
+  const [destino, setDestino] = useState('');
+  const [erro, setErro] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  async function aprovar() {
+    setErro('');
+    setEnviando(true);
+    try {
+      const r = await api(`admin/pedidos/${pedido.id}/aprovar`, { metodo: 'POST', corpo: destino ? { cliente_id: destino } : {} });
+      aoConcluir();
+      navegar(`/admin/clientes/${r.cliente_id}`);
+    } catch (f) {
+      setErro(f.message);
+    } finally {
+      setEnviando(false);
+    }
+  }
+  return (
+    <Modal titulo={`Aprovar ${pedido.empresa}?`} texto={`${pedido.nome} (${pedido.email}) passa a ver o painel da empresa.`} aoFechar={aoFechar}>
+      <div className="form">
+        <Seletor
+          rotulo="Empresa no painel"
+          value={destino}
+          onChange={(e) => setDestino(e.target.value)}
+          opcoes={[{ valor: '', rotulo: `Criar novo cliente: ${pedido.empresa}` }, ...clientes.map((c) => ({ valor: c.id, rotulo: `Usar cliente já cadastrado: ${c.nome_empresa}` }))]}
+        />
+        <Aviso>{erro}</Aviso>
+        <div className="modal-acoes">
+          <Botao variante="contorno" onClick={aoFechar}>Cancelar</Botao>
+          <Botao icone={Check} carregando={enviando} onClick={aprovar}>Aprovar acesso</Botao>
+        </div>
+      </div>
     </Modal>
   );
 }

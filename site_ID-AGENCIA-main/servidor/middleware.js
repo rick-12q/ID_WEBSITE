@@ -4,7 +4,7 @@ import { COOKIE_SESSAO, erro, ipDoCliente, origemValida } from './http.js';
 import { obterSessao } from './sessao.js';
 
 const CONFIG_OBRIGATORIA = ['SUPABASE_URL', 'SUPABASE_CHAVE_PUBLICAVEL', 'SUPABASE_CHAVE_SECRETA', 'SESSAO_CHAVE'];
-const SEM_SESSAO = new Set(['/api/login']); // única rota de escrita aceita sem sessão
+const SEM_SESSAO = new Set(['/api/login', '/api/cadastro']); // única rota de escrita aceita sem sessão
 const METODOS = new Set(['GET', 'POST']);
 
 export async function portao(context) {

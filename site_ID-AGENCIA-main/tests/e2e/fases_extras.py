@@ -216,20 +216,59 @@ def site_e_painel(nav):
     for celular in (False, True):
         ctx, page = P.nova_pagina(nav, celular)
         page.goto(f"{P.BASE}/")
-        expect(page.locator(".topo-cliente")).to_be_visible()
+        expect(page.locator(".topo-cliente" if not celular else "#abrir-menu")).to_be_visible()
         P.foto(page, f"40-site-deslogado-{'cel' if celular else 'pc'}")
         ctx.close()
         ctx, page = P.cliente_logado(nav, celular=celular)
         if celular:
             page.get_by_role("button", name="Abrir menu").click()
         page.get_by_role("link", name="Voltar para o site").click()
-        expect(page.locator(".topo-cliente.logado .avatar")).to_be_visible()
+        if celular:
+            page.get_by_role("button", name="Menu").click()
+            alvo = page.locator(".menu-cliente")
+        else:
+            alvo = page.locator(".topo-cliente")
+        expect(alvo.locator(".avatar")).to_be_visible()
         P.ok(True, f"site mostra a marca de quem está logado ({'celular' if celular else 'pc'})")
         P.foto(page, f"41-site-logado-{'cel' if celular else 'pc'}")
-        page.locator(".topo-cliente").click()
+        alvo.click()
         expect(page).to_have_url(f"{P.BASE}/painel/cliente")
         P.ok(True, "botão do topo volta ao painel")
         ctx.close()
 
 
 FASES.append(site_e_painel)
+
+
+def autocadastro(nav):
+    ctx, page = P.nova_pagina(nav, celular=True)
+    page.goto(f"{P.BASE}/painel/entrar")
+    page.get_by_role("link", name="Criar conta").click()
+    page.get_by_label("Seu nome").fill("Helena Prado")
+    page.get_by_label("Empresa").fill("Ateliê Prado")
+    page.get_by_label("E-mail").fill("helena@atelie.test")
+    page.get_by_label("Senha", exact=True).fill("Atelie-Novo-2027!")
+    page.get_by_label("Repita a senha").fill("Atelie-Novo-2027!")
+    P.foto(page, "50-cadastro-celular")
+    page.get_by_role("button", name="Criar conta").click()
+    expect(page).to_have_url(f"{P.BASE}/painel/aguardando")
+    P.ok(True, "cliente cria a própria conta e fica aguardando aprovação")
+    P.foto(page, "51-aguardando")
+
+    ctx2, adm = P.admin_logada(nav)
+    adm.goto(f"{P.BASE}/painel/admin/clientes")
+    expect(adm.get_by_text("Ateliê Prado")).to_be_visible()
+    P.foto(adm, "52-pedidos-admin")
+    adm.locator(".lista-pedidos li", has_text="Ateliê Prado").get_by_role("button", name="Aprovar").click()
+    adm.locator("dialog.modal[open]").get_by_role("button", name="Aprovar acesso").click()
+    expect(adm).to_have_url(P.re.compile(r"/painel/admin/clientes/[0-9a-f-]{36}$"))
+    P.ok(True, "admin aprova e cai na ficha do novo cliente")
+    ctx2.close()
+
+    page.get_by_role("button", name="Verificar agora").click()
+    expect(page).to_have_url(f"{P.BASE}/painel/cliente")
+    P.ok(True, "depois da aprovação, o cliente entra no painel")
+    ctx.close()
+
+
+FASES.append(autocadastro)

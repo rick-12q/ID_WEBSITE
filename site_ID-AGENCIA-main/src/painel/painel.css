@@ -628,3 +628,13 @@ a.indicador:hover { transform: none; background: var(--superficie); }
 .cartoes.dois + .cartoes.dois { margin-top: 18px; }
 .cartoes.dois:has(> .cartao:only-child) { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
 .voltar-site { text-decoration: none; color: var(--mudo); }
+
+/* ---------- Pedidos de acesso ---------- */
+.pedidos { margin-bottom: 32px; padding: 20px; border-radius: 18px; background: color-mix(in srgb, var(--verde) 7%, #fff); border: 1px solid var(--fio-verde); }
+.pedidos .secao-titulo { display: flex; align-items: center; gap: 10px; margin-top: 0; }
+.lista-pedidos { list-style: none; display: grid; gap: 10px; }
+.lista-pedidos li { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 12px; background: #fff; border: 1px solid var(--fio); animation: entrar .3s var(--suave) both; }
+.lista-pedidos li > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.lista-pedidos strong { color: var(--azul); }
+.aguardando { display: flex; gap: 14px; align-items: flex-start; padding: 18px; margin: 8px 0 18px; border-radius: 14px; background: var(--superficie); color: var(--mudo); }
+.aguardando svg { color: var(--verde); flex-shrink: 0; }

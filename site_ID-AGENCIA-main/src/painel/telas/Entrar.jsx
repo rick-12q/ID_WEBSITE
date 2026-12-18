@@ -6,7 +6,7 @@ import { api } from '../api.js';
 import { Aviso, Botao, Campo } from '../ui.jsx';
 import Moldura from './Moldura.jsx';
 
-const CHAVE_TURNSTILE = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+export const CHAVE_TURNSTILE = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 
 export default function Entrar() {
   const { avancar } = useSessao();
@@ -59,13 +59,14 @@ export default function Entrar() {
         <Botao type="submit" carregando={enviando} icone={ArrowRight} className="largo">Entrar</Botao>
       </form>
       <p className="aviso-privacidade">Usamos só um cookie essencial de sessão, sem rastreadores. <Link to="/politica-de-privacidade">Política de privacidade</Link>.</p>
+      <p className="acesso-ajuda">Ainda não tem acesso? <Link to="/cadastro">Criar conta</Link></p>
       <p className="acesso-ajuda">Esqueceu a senha? Fale com a equipe da ID: a gente gera uma senha temporária para você.</p>
     </Moldura>
   );
 }
 
 // Carrega o Turnstile só quando o servidor pede (a partir da 3ª tentativa errada).
-function useTurnstile(ativo) {
+export function useTurnstile(ativo) {
   const ref = useRef(null);
   const widget = useRef(null);
   const [token, setToken] = useState('');

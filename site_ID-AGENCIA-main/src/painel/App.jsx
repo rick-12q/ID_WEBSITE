@@ -16,6 +16,7 @@ import { ConteudoCliente, CronogramaCliente, EstrategiasCliente, MetricasCliente
 import { ConteudosAdmin, MetricasAdmin, RoteirosAdmin } from './telas/admin/Paginas.jsx';
 import Aprovacoes from './telas/admin/Aprovacoes.jsx';
 import Notificacoes from './telas/Notificacoes.jsx';
+import Cadastro, { Aguardando } from './telas/Cadastro.jsx';
 import { PoliticaPublica, PrivacidadeTitular, SolicitacoesEquipe } from './telas/Privacidade.jsx';
 
 const ContextoSessao = createContext(null);
@@ -72,6 +73,8 @@ export default function App() {
         <Route path="/entrar" element={sessao ? <Navigate to={rotaDoPasso(sessao)} replace /> : <Entrar />} />
         <Route path="/mfa/cadastrar" element={<Etapa passo="cadastrar_mfa"><CadastrarMfa /></Etapa>} />
         <Route path="/mfa/verificar" element={<Etapa passo="verificar_mfa"><VerificarMfa /></Etapa>} />
+        <Route path="/cadastro" element={sessao ? <Navigate to={rotaDoPasso(sessao)} replace /> : <Cadastro />} />
+        <Route path="/aguardando" element={<Etapa passo="aguardando_aprovacao"><Aguardando /></Etapa>} />
         <Route path="/senha" element={<Etapa passo="trocar_senha"><TrocarSenha obrigatoria /></Etapa>} />
         <Route path="/admin" element={<Area papel="admin" />}>
           <Route index element={<Inicio />} />

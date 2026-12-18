@@ -7,10 +7,13 @@ import {
   cadastrarFatorTotp,
   consultar,
   entrarComSenha,
+  criarUsuarioAuth,
   ErroSupabase,
+  excluirUsuarioAuth,
   listarFatores,
   marcarSenhaTrocada,
   removerFator,
+  rpcServico,
   sair,
   trocarSenha,
   verificarFator,
@@ -266,4 +269,51 @@ export function erroAoTrocarSenha(falha) {
   if (falha.status === 401 || falha.status === 403) return erro(401, 'sessao', 'Sua sessão terminou. Entre de novo.');
   if (falha.status === 422 || falha.status === 400) return erro(400, 'senha_recusada', `O Supabase recusou a troca: ${falha.message || falha.codigo}`);
   return null;
+}
+
+// POST /api/cadastro  { nome, empresa, email, senha, telefone?, turnstile? }
+// O próprio cliente cria a conta. Ela nasce "aguardando aprovação": sem perfil, a RLS não libera nada.
+export async function cadastro({ request, env, data }) {
+  const { dados, erro: e } = await lerCorpoJson(request);
+  if (e) return erro(400, e, 'Requisição inválida.');
+  const txt = (v, max) => (typeof v === 'string' ? v.normalize('NFC').replace(/\s+/g, ' ').trim() : '').slice(0, max + 1);
+  const nome = txt(dados.nome, 120);
+  const empresa = txt(dados.empresa, 160);
+  const telefone = txt(dados.telefone, 40);
+  const email = typeof dados.email === 'string' ? dados.email.trim().toLowerCase() : '';
+  const senha = typeof dados.senha === 'string' ? dados.senha : '';
+  if (!nome || nome.length > 120) return erro(400, 'validacao', 'Informe seu nome.', { campo: 'nome' });
+  if (!empresa || empresa.length > 160) return erro(400, 'validacao', 'Informe o nome da empresa.', { campo: 'empresa' });
+  if (!EMAIL.test(email)) return erro(400, 'validacao', 'E-mail inválido.', { campo: 'email' });
+  if (telefone && !/^[0-9+()\s.-]{8,40}$/.test(telefone)) return erro(400, 'validacao', 'Telefone inválido.', { campo: 'telefone' });
+  const problema = problemaNaSenha(senha, email);
+  if (problema) return erro(400, 'senha_fraca', problema, { campo: 'senha' });
+  // Anti-robô: obrigatório quando o Turnstile está configurado.
+  if (env.TURNSTILE_SEGREDO && !(await turnstileValido(env, dados.turnstile, data.ip))) {
+    return erro(403, 'turnstile', 'Confirme que você não é um robô.', { exige_turnstile: true });
+  }
+  const ipHash = data.ip ? await hashConta(`cadastro:${data.ip}`) : null;
+
+  let usuario;
+  try {
+    usuario = await criarUsuarioAuth(env, { email, senha });
+  } catch (falha) {
+    if (falha instanceof ErroSupabase && (falha.codigo === 'email_exists' || falha.status === 422)) {
+      if (falha.codigo === 'weak_password') return erro(400, 'senha_fraca', 'O Supabase recusou esta senha por ser fraca. Use maiúsculas, minúsculas, números e um símbolo.', { campo: 'senha' });
+      return erro(409, 'email_em_uso', 'Este e-mail já tem uma conta. Entre com ele ou use outro.', { campo: 'email' });
+    }
+    throw falha;
+  }
+  try {
+    await rpcServico(env, 'criar_pedido_acesso', { p_user_id: usuario.id, p_nome: nome, p_empresa: empresa, p_email: email, p_telefone: telefone, p_ip_hash: ipHash });
+  } catch (falha) {
+    await excluirUsuarioAuth(env, usuario.id).catch(() => {});
+    if (falha instanceof ErroSupabase && falha.message === 'limite_cadastros') return erro(429, 'limite', 'Muitos cadastros deste local hoje. Tente amanhã ou fale com a ID.');
+    throw falha;
+  }
+  // Já entra: a tela mostra "aguardando aprovação".
+  const tokens = await entrarComSenha(env, { email, senha, ip: data.ip });
+  const sessao = novaSessao(tokens);
+  const s = await situacao(env, sessao, data.ip);
+  return json(201, { ...s, csrf: sessao.csrf }, { 'set-cookie': await selarSessao(sessao, env) });
 }

@@ -32,6 +32,10 @@ registrar('POST', '/api/mfa/cadastrar', rotas.mfaCadastrar);
 registrar('POST', '/api/mfa/verificar', rotas.mfaVerificar);
 registrar('GET', '/api/mfa/estado', rotas.mfaEstado);
 registrar('GET', '/api/eu', rotas.eu);
+registrar('POST', '/api/cadastro', rotas.cadastro);
+registrar('GET', '/api/admin/pedidos', clientes.listarPedidos);
+registrar('POST', '/api/admin/pedidos/:id/aprovar', clientes.aprovarPedido);
+registrar('POST', '/api/admin/pedidos/:id/recusar', clientes.recusarPedido);
 
 // Fase 2 · clientes, acessos, logos, dashboards
 registrar('GET', '/api/admin/resumo', clientes.resumoAdmin);

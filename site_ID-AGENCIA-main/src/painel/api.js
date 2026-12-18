@@ -93,6 +93,8 @@ export function rotaDoPasso(s) {
       return '/mfa/verificar';
     case 'trocar_senha':
       return '/senha';
+    case 'aguardando_aprovacao':
+      return '/aguardando';
     case 'pronto':
       return s.papel === 'admin' ? '/admin' : '/cliente';
     default:

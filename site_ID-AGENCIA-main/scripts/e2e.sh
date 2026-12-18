@@ -17,7 +17,6 @@ SUPABASE_URL=http://127.0.0.1:54321
 SUPABASE_CHAVE_PUBLICAVEL=sb_publishable_local
 SUPABASE_CHAVE_SECRETA=sb_secret_local
 SESSAO_CHAVE=BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
-TURNSTILE_SEGREDO=segredo-turnstile
 VARS
 
 PORTA=54321 SEMEAR="$RAIZ/tests/e2e/semear.mjs" node tests/suporte/supabase-local.mjs > /tmp/supabase-local.log 2>&1 &
