@@ -3,6 +3,8 @@
 import * as rotas from './rotas.js';
 import * as clientes from './rotas/clientes.js';
 import * as operacao from './rotas/operacao.js';
+import { aprovacoesEquipe, rotasDe } from './rotas/conteudo.js';
+import * as painel from './rotas/painel.js';
 
 const TABELA = [];
 
@@ -59,6 +61,36 @@ registrar('GET', '/api/estrategias/:tipo/versoes', operacao.versoesEstrategia);
 registrar('POST', '/api/estrategias/:tipo/rascunho', operacao.salvarRascunho);
 registrar('POST', '/api/estrategias/:tipo/publicar', operacao.publicarEstrategia);
 registrar('POST', '/api/estrategias/:tipo/despublicar', operacao.despublicarEstrategia);
+
+// Fase 4 · conteúdo mensal, roteiros e aprovações
+for (const [tipo, base] of [['conteudo', '/api/conteudos'], ['roteiro', '/api/roteiros']]) {
+  const r = rotasDe(tipo);
+  registrar('GET', base, r.listar);
+  registrar('POST', base, r.criar);
+  registrar('GET', `${base}/:id`, r.obter);
+  registrar('POST', `${base}/:id`, r.editar);
+  registrar('POST', `${base}/:id/excluir`, r.excluir);
+  registrar('POST', `${base}/:id/avaliar`, r.avaliar);
+  registrar('POST', `${base}/:id/comentarios`, r.comentar);
+  registrar('POST', `${base}/:id/notas`, r.anotar);
+}
+registrar('GET', '/api/aprovacoes', aprovacoesEquipe);
+
+// Fase 5 · métricas e notificações
+registrar('GET', '/api/metricas', painel.listarMetricas);
+registrar('POST', '/api/metricas', painel.salvarMetricas);
+registrar('POST', '/api/metricas/:id/excluir', painel.excluirMetricas);
+registrar('GET', '/api/notificacoes', painel.listarNotificacoes);
+registrar('GET', '/api/notificacoes/contagem', painel.contarNotificacoes);
+registrar('POST', '/api/notificacoes/lidas', painel.marcarLidas);
+
+// Fase 6 · privacidade (LGPD) e exportação
+registrar('GET', '/api/privacidade', painel.minhaPrivacidade);
+registrar('POST', '/api/privacidade/consentimento', painel.registrarConsentimento);
+registrar('POST', '/api/privacidade/solicitacoes', painel.criarSolicitacao);
+registrar('GET', '/api/admin/solicitacoes', painel.solicitacoesEquipe);
+registrar('POST', '/api/admin/solicitacoes/:id', painel.responderSolicitacao);
+registrar('GET', '/api/exportar', painel.exportarDados);
 
 export async function despachar(context) {
   const url = new URL(context.request.url);

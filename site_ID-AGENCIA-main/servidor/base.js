@@ -21,6 +21,9 @@ const MENSAGENS_BANCO = {
   status_invalido: [400, 'Status inválido.'],
   comentario_alvo_invalido: [403, 'Você não tem acesso a este item.'],
   limite_invalido: [400, 'Requisição inválida.'],
+  apenas_cliente: [403, 'Só o cliente pode aprovar ou pedir ajustes.'],
+  comentario_longo: [400, 'Comentário longo demais (máx. 5.000 caracteres).'],
+  cliente_imutavel: [400, 'Não é possível mover o item para outro cliente.'],
 };
 
 export function respostaDeErro(falha) {
