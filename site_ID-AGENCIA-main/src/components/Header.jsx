@@ -8,10 +8,42 @@ import { externo, Icon } from './ui.jsx';
 // Endereço do painel: no build do Cloudflare é o mesmo site; no GitHub Pages, o projeto painel-id.pages.dev.
 const PAINEL_URL = import.meta.env.VITE_PAINEL_URL || (import.meta.env.BASE_URL === '/' ? '/painel/' : 'https://painel-id.pages.dev/painel/');
 
+// Quem está logado no painel (só quando site e painel estão no mesmo endereço, como no Cloudflare).
+function useUsuarioDoPainel() {
+  const [eu, setEu] = useState(null);
+  useEffect(() => {
+    if (import.meta.env.BASE_URL !== '/') return undefined;
+    let ativo = true;
+    fetch('/api/eu', { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => ativo && d?.logado && setEu(d))
+      .catch(() => {});
+    return () => {
+      ativo = false;
+    };
+  }, []);
+  return eu;
+}
+
+function Avatar({ eu }) {
+  const [falhou, setFalhou] = useState(false);
+  const inicial = (eu.nome || 'ID').trim().slice(0, 1).toUpperCase();
+  if (eu.tem_logo && eu.cliente_id && !falhou) {
+    return <img className="avatar" src={`/api/clientes/${eu.cliente_id}/logo`} alt="" onError={() => setFalhou(true)} />;
+  }
+  return <span className="avatar avatar-inicial" aria-hidden="true">{inicial}</span>;
+}
+
+const IconeCadeado = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+);
+
 export default function Header({ path, menu, setMenu }) {
   const [rolou, setRolou] = useState(false);
   const botao = useRef(null);
   const claro = path === 'jornada' || path === 'contato';
+  const eu = useUsuarioDoPainel();
+  const rotuloPainel = eu ? `Meu painel${eu.nome ? `, ${eu.nome}` : ''}` : 'Área do cliente';
 
   useEffect(() => {
     const ver = () => setRolou(window.scrollY > 8);
@@ -52,9 +84,9 @@ export default function Header({ path, menu, setMenu }) {
             </Link>
           ))}
         </nav>
-        <a className="topo-cliente" href={PAINEL_URL}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
-          Área do cliente
+        <a className={`topo-cliente ${eu ? 'logado' : ''}`} href={PAINEL_URL} aria-label={rotuloPainel}>
+          {eu ? <Avatar eu={eu} /> : <IconeCadeado />}
+          <span className="topo-cliente-texto">{eu ? 'Meu painel' : 'Área do cliente'}</span>
         </a>
         <div className="topo-contato">
           <a className="topo-insta" href={linkInstagram} {...externo} aria-label={`Instagram @${contato.instagram}`}>
@@ -74,12 +106,15 @@ export default function Header({ path, menu, setMenu }) {
       </div>
       <div className="menu-fundo" onClick={() => setMenu(false)} aria-hidden="true" />
       <nav id="menu" className="menu" aria-label="Menu" inert={menu ? undefined : ''}>
+        <a className="menu-cliente" href={PAINEL_URL} onClick={() => setMenu(false)}>
+          {eu ? <Avatar eu={eu} /> : <IconeCadeado />}
+          {eu ? 'Meu painel' : 'Área do cliente'}
+        </a>
         {rotas.map((r, i) => (
           <Link key={r.path || 'home'} to={r.path} style={{ '--i': i }} aria-current={path === r.path ? 'page' : undefined} onClick={() => setMenu(false)}>
             <b>{r.nome}</b><span>{r.resumo}</span>
           </Link>
         ))}
-        <a className="menu-cliente" href={PAINEL_URL} onClick={() => setMenu(false)}>Área do cliente</a>
         <div className="menu-contato">
           <a href={linkWhatsApp()} {...externo}>
             <Icon name="whatsapp" size={20} /> WhatsApp

@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   LogOut,
   Menu,
+  ArrowUpLeft,
   ScrollText,
   Settings,
   ShieldCheck,
@@ -95,6 +96,10 @@ export default function Casca({ papel }) {
           )}
         </nav>
         <div className="lateral-rodape">
+          <a className="lateral-item voltar-site" href={import.meta.env.VITE_SITE_URL || '/'}>
+            <ArrowUpLeft size={18} aria-hidden="true" />
+            <span>Voltar para o site</span>
+          </a>
           <div className="usuario">
             <span className="usuario-inicial" aria-hidden="true">{(sessao?.nome || '·').slice(0, 1)}</span>
             <span className="usuario-nome">{sessao?.nome || (papel === 'admin' ? 'Equipe ID' : 'Cliente')}</span>

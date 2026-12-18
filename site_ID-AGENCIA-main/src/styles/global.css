@@ -93,7 +93,11 @@ h1, h2, h3, b { font-weight: 400; }
 .topo-contato { display: flex; gap: 8px; }
 .topo-cliente { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; margin-right: 8px; border: 1px solid var(--borda); border-radius: 999px; font-size: 1rem; text-decoration: none; white-space: nowrap; transition: background-color .25s, color .25s, border-color .25s; }
 @media (hover: hover) { .topo-cliente:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); } }
-.menu-cliente { display: block; margin: 8px 0 4px; padding: 14px 20px; border-radius: 999px; background: var(--ink); color: var(--bg); text-align: center; text-decoration: none; font-weight: 600; }
+.menu-cliente { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 16px; padding: 14px 20px; border-radius: 999px; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 600; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: contain; background: #fff; border: 1px solid var(--borda); flex-shrink: 0; }
+.avatar-inicial { display: grid; place-items: center; background: var(--ink); color: var(--bg); border: 0; font-size: .875rem; font-weight: 600; }
+.menu-cliente .avatar-inicial { background: var(--bg); color: var(--ink); }
+.topo-cliente.logado { padding-left: 8px; }
 .topo-contato a { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 46px; font-size: 1.0625rem;  text-decoration: none; white-space: nowrap; transition: border-radius .45s var(--saida), background-color .25s, color .25s; }
 .topo-whats { padding: 0 18px; background: var(--ink); color: var(--bg); border-radius: 999px; }
 .topo-insta { width: 46px; border: 1px solid var(--borda); border-radius: 999px; }
@@ -322,7 +326,10 @@ h1, h2, h3, b { font-weight: 400; }
 /* ---------- Celular e tablet ---------- */
 @media (max-width: 999px) {
   .topo-nav, .topo-contato { display: none; }
-  .topo-cliente { height: 40px; padding: 0 14px; font-size: .9375rem; margin-right: 4px; }
+  /* Celular: só o ícone (cadeado ou logo de quem está logado), ao lado do WhatsApp; o texto fica no menu */
+  .topo-cliente, .topo-cliente.logado { width: 46px; height: 46px; padding: 0; margin: 0 8px 0 0; justify-content: center; border: 1px solid var(--borda); background: var(--bg); }
+  .topo-cliente-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .topo-cliente .avatar { width: 32px; height: 32px; }
   .topo-barra { height: 64px; }
   .topo-logo svg { height: 42px; width: auto; }
 
@@ -416,8 +423,6 @@ h1, h2, h3, b { font-weight: 400; }
   .socia p { font-size: 1rem; line-height: 1.38; }
 }
 @media (max-width: 480px) {
-  .topo-cliente { padding: 0 12px; font-size: .875rem; }
-  .topo-cliente svg { display: none; }
   .form { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -584,8 +589,8 @@ h1, h2, h3, b { font-weight: 400; }
 
   /* No topo da Home a foto fica livre: o logo já está no hero */
   .is-solido:not(.is-rolado):not(.is-menu) .topo-barra::before { opacity: 0; }
-  .is-solido:not(.is-rolado):not(.is-menu) :is(.topo-logo, .topo-zap) { opacity: 0; visibility: hidden; }
-  .topo-logo, .topo-zap { transition: opacity .3s, visibility .3s; }
+  .is-solido:not(.is-rolado):not(.is-menu) :is(.topo-logo, .topo-zap, .topo-cliente) { opacity: 0; visibility: hidden; }
+  .topo-logo, .topo-zap, .topo-cliente { transition: opacity .3s, visibility .3s; }
 }
 @media (max-width: 699px) and (max-height: 680px) {
   .hero-pe p { display: none; }

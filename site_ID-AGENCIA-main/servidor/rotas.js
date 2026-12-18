@@ -218,3 +218,21 @@ function formatarEspera(s) {
 export function metodoNaoPermitido() {
   return erro(405, 'metodo', 'Método não permitido.');
 }
+
+// GET /api/eu — leve, para o site público mostrar quem está logado (mesma origem).
+// Sem sessão responde 200 { logado: false } para não gerar erro no console do site.
+export async function eu({ env, data }) {
+  if (!data.sessao) return json(200, { logado: false }, { 'cache-control': 'no-store' });
+  try {
+    const s = await situacao(env, data.sessao, data.ip);
+    if (s.proximo === 'sem_acesso') return json(200, { logado: false }, { 'cache-control': 'no-store' });
+    let tem_logo = false;
+    if (s.papel === 'cliente' && s.cliente_id) {
+      const c = await consultar(env, data.sessao.at, `clientes?select=logo_path&id=eq.${encodeURIComponent(s.cliente_id)}`);
+      tem_logo = Boolean(c?.[0]?.logo_path);
+    }
+    return json(200, { logado: true, nome: s.nome || null, papel: s.papel, cliente_id: s.cliente_id, tem_logo }, { 'cache-control': 'no-store' });
+  } catch {
+    return json(200, { logado: false }, { 'cache-control': 'no-store' });
+  }
+}
