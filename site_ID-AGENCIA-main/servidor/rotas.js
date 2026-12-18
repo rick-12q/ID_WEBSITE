@@ -16,7 +16,7 @@ import {
   verificarFator,
 } from './supabase.js';
 
-const EMAIL = /^[^\\s@]{1,64}@[^\\s@]{1,190}\\.[^\\s@]{2,}$/;
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 const CREDENCIAIS = 'E-mail ou senha incorretos.';
 
 function precisaSessao(data) {
@@ -114,8 +114,8 @@ export async function mfaVerificar({ request, env, data }) {
   if (falta) return falta;
   const { dados, erro: e } = await lerCorpoJson(request);
   if (e) return erro(400, e, 'Requisição inválida.');
-  const codigo = String(dados.codigo || '').replace(/\\s/g, '');
-  if (!/^\\d{6}$/.test(codigo)) return erro(400, 'codigo', 'Digite os 6 números do app autenticador.');
+  const codigo = String(dados.codigo || '').replace(/\s/g, '');
+  if (!/^\d{6}$/.test(codigo)) return erro(400, 'codigo', 'Digite os 6 números do app autenticador.');
 
   const fatores = await listarFatores(env, { accessToken: data.sessao.at, ip: data.ip });
   const fator =
