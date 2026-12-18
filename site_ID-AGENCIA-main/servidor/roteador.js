@@ -1,6 +1,7 @@
 // Tabela de rotas da /api para tudo que não tem arquivo próprio em functions/api.
 // Cada rota: método, padrão (com :parametros) e função. Parâmetros chegam em context.params.
 import * as rotas from './rotas.js';
+import * as clientes from './rotas/clientes.js';
 
 const TABELA = [];
 
@@ -27,6 +28,23 @@ registrar('GET', '/api/uso', rotas.uso);
 registrar('POST', '/api/mfa/cadastrar', rotas.mfaCadastrar);
 registrar('POST', '/api/mfa/verificar', rotas.mfaVerificar);
 registrar('GET', '/api/mfa/estado', rotas.mfaEstado);
+
+// Fase 2 · clientes, acessos, logos, dashboards
+registrar('GET', '/api/admin/resumo', clientes.resumoAdmin);
+registrar('GET', '/api/cliente/resumo', clientes.resumoCliente);
+registrar('GET', '/api/cliente/empresa', clientes.minhaEmpresa);
+registrar('GET', '/api/clientes', clientes.listarClientes);
+registrar('POST', '/api/clientes', clientes.criarCliente);
+registrar('GET', '/api/clientes/:id', clientes.obterCliente);
+registrar('POST', '/api/clientes/:id', clientes.editarCliente);
+registrar('POST', '/api/clientes/:id/status', clientes.alterarStatus);
+registrar('POST', '/api/clientes/:id/excluir', clientes.excluirCliente);
+registrar('GET', '/api/clientes/:id/historico', clientes.historicoCliente);
+registrar('POST', '/api/clientes/:id/acesso', clientes.criarAcesso);
+registrar('POST', '/api/clientes/:id/acesso/nova-senha', clientes.novaSenhaTemporaria);
+registrar('GET', '/api/clientes/:id/logo', clientes.verLogo);
+registrar('POST', '/api/clientes/:id/logo', clientes.enviarLogo);
+registrar('POST', '/api/clientes/:id/logo/remover', clientes.removerLogo);
 
 export async function despachar(context) {
   const url = new URL(context.request.url);

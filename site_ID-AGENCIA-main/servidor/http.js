@@ -59,18 +59,28 @@ export function origemValida(request, env) {
   return true;
 }
 
-export async function lerCorpoJson(request) {
+export async function lerCorpoJson(request, limite = TAMANHO_MAXIMO_CORPO) {
   const tipo = request.headers.get('content-type') || '';
   if (!tipo.toLowerCase().startsWith('application/json')) return { erro: 'tipo_invalido' };
   const tamanho = Number(request.headers.get('content-length') || 0);
-  if (tamanho > TAMANHO_MAXIMO_CORPO) return { erro: 'corpo_grande' };
-  const texto = await request.text();
-  if (texto.length > TAMANHO_MAXIMO_CORPO) return { erro: 'corpo_grande' };
+  if (tamanho > limite) return { erro: 'corpo_grande' };
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (bytes.byteLength > limite) return { erro: 'corpo_grande' };
   try {
-    const dados = JSON.parse(texto || '{}');
+    const dados = JSON.parse(new TextDecoder().decode(bytes) || '{}');
     if (!dados || typeof dados !== 'object' || Array.isArray(dados)) return { erro: 'json_invalido' };
     return { dados };
   } catch {
     return { erro: 'json_invalido' };
   }
+}
+
+// Corpo binário (upload de imagem) com limite de tamanho.
+export async function lerCorpoBinario(request, limite) {
+  const tamanho = Number(request.headers.get('content-length') || 0);
+  if (tamanho > limite) return { erro: 'corpo_grande' };
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (!bytes.byteLength) return { erro: 'vazio' };
+  if (bytes.byteLength > limite) return { erro: 'corpo_grande' };
+  return { bytes };
 }

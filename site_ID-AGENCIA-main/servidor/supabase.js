@@ -154,3 +154,81 @@ export async function consultar(env, accessToken, caminho, opcoes = {}) {
   });
   return lerResposta(r);
 }
+
+// Variante de consultar() que pede a linha/linhas de volta (insert/update).
+export function gravar(env, accessToken, caminho, metodo, corpo, { umObjeto = false } = {}) {
+  return consultar(env, accessToken, caminho, {
+    metodo,
+    corpo,
+    cabecalhos: {
+      prefer: 'return=representation',
+      ...(umObjeto ? { accept: 'application/vnd.pgrst.object+json' } : {}),
+    },
+  });
+}
+
+export function rpc(env, accessToken, funcao, argumentos = {}) {
+  return consultar(env, accessToken, `rpc/${funcao}`, { metodo: 'POST', corpo: argumentos });
+}
+
+// --------------------------- Storage (token do usuário: as políticas do bucket decidem) ---------------------------
+
+const caminhoStorage = (caminho) => caminho.split('/').map(encodeURIComponent).join('/');
+
+export async function enviarArquivo(env, accessToken, bucket, caminho, bytes, tipo) {
+  const r = await fetch(`${base(env)}/storage/v1/object/${bucket}/${caminhoStorage(caminho)}`, {
+    method: 'POST',
+    headers: { apikey: env.SUPABASE_CHAVE_PUBLICAVEL, authorization: `Bearer ${accessToken}`, 'content-type': tipo, 'x-upsert': 'false' },
+    body: bytes,
+  });
+  return lerResposta(r);
+}
+
+export async function baixarArquivo(env, accessToken, bucket, caminho) {
+  const r = await fetch(`${base(env)}/storage/v1/object/authenticated/${bucket}/${caminhoStorage(caminho)}`, {
+    headers: { apikey: env.SUPABASE_CHAVE_PUBLICAVEL, authorization: `Bearer ${accessToken}` },
+  });
+  if (!r.ok) {
+    await r.body?.cancel();
+    return null;
+  }
+  return new Uint8Array(await r.arrayBuffer());
+}
+
+export async function removerArquivo(env, accessToken, bucket, caminho) {
+  const r = await fetch(`${base(env)}/storage/v1/object/${bucket}/${caminhoStorage(caminho)}`, {
+    method: 'DELETE',
+    headers: { apikey: env.SUPABASE_CHAVE_PUBLICAVEL, authorization: `Bearer ${accessToken}` },
+  });
+  if (!r.ok) await r.body?.cancel();
+  return r.ok;
+}
+
+// --------------------------- Auth Admin (chave secreta) ---------------------------
+// Só usado DEPOIS de o banco confirmar is_admin() com o token da administradora.
+
+export async function criarUsuarioAuth(env, { email, senha }) {
+  const r = await fetch(`${base(env)}/auth/v1/admin/users`, {
+    method: 'POST',
+    headers: cabecalhosAuth(env, null),
+    body: JSON.stringify({ email, password: senha, email_confirm: true }),
+  });
+  return lerResposta(r);
+}
+
+export async function atualizarUsuarioAuth(env, userId, campos) {
+  const r = await fetch(`${base(env)}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+    method: 'PUT',
+    headers: cabecalhosAuth(env, null),
+    body: JSON.stringify(campos),
+  });
+  return lerResposta(r);
+}
+
+export async function excluirUsuarioAuth(env, userId) {
+  const r = await fetch(`${base(env)}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+    method: 'DELETE',
+    headers: cabecalhosAuth(env, null),
+  });
+  return lerResposta(r);
+}

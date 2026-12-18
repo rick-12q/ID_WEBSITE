@@ -10,6 +10,8 @@ import Inicio from './telas/Inicio.jsx';
 import MinhaConta from './telas/MinhaConta.jsx';
 import TrocarSenha from './telas/TrocarSenha.jsx';
 import VerificarMfa from './telas/VerificarMfa.jsx';
+import Clientes from './telas/admin/Clientes.jsx';
+import ClienteDetalhe from './telas/admin/ClienteDetalhe.jsx';
 
 const ContextoSessao = createContext(null);
 export const useSessao = () => useContext(ContextoSessao);
@@ -98,6 +100,8 @@ export default function App() {
         <Route path="/senha" element={<Etapa passo="trocar_senha"><TrocarSenha obrigatoria /></Etapa>} />
         <Route path="/admin" element={<Area papel="admin" />}>
           <Route index element={<Inicio />} />
+          <Route path="clientes" element={<Clientes />} />
+          <Route path="clientes/:id" element={<ClienteDetalhe />} />
           <Route path="configuracoes" element={<MinhaConta />} />
         </Route>
         <Route path="/cliente" element={<Area papel="cliente" />}>

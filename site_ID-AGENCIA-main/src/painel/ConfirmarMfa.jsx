@@ -18,7 +18,11 @@ export default function ConfirmarMfa({ fator, aoConcluir }) {
 
   useEffect(() => {
     const d = dialogo.current;
-    if (d && !d.open) d.showModal();
+    if (d && !d.open) {
+      d.showModal();
+      // O showModal() foca o primeiro botão (fechar); o foco vai para o primeiro campo.
+      (d.querySelector('[data-autofoco]') || d.querySelector('input:not([type=hidden]):not([type=file]), textarea, select'))?.focus();
+    }
     const cancelar = (e) => {
       e.preventDefault();
       aoConcluir(false);

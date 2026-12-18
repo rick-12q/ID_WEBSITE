@@ -24,7 +24,7 @@ import { useSessao } from './App.jsx';
 const MENUS = {
   admin: [
     { rotulo: 'Dashboard', icone: LayoutDashboard, para: '/admin', fim: true },
-    { rotulo: 'Clientes', icone: Users, fase: 2 },
+    { rotulo: 'Clientes', icone: Users, para: '/admin/clientes' },
     { rotulo: 'Cronogramas', icone: CalendarDays, fase: 3 },
     { rotulo: 'Estratégias', icone: Compass, fase: 3 },
     { rotulo: 'Métricas', icone: ChartColumn, fase: 5 },
