@@ -82,6 +82,7 @@ export async function situacao(env, sessao, ip) {
     const clientes = await consultar(env, sessao.at, `clientes?select=id&id=eq.${encodeURIComponent(perfil.cliente_id)}`);
     if (!clientes?.length) return { papel: 'cliente', proximo: 'sem_acesso' };
   }
-  if (perfil.precisa_trocar_senha) return { papel: perfil.papel, nome: perfil.nome, proximo: 'trocar_senha' };
-  return { papel: perfil.papel, nome: perfil.nome, proximo: 'pronto' };
+  const base = { papel: perfil.papel, nome: perfil.nome, cliente_id: perfil.cliente_id || null };
+  if (perfil.precisa_trocar_senha) return { ...base, proximo: 'trocar_senha' };
+  return { ...base, proximo: 'pronto' };
 }

@@ -66,7 +66,7 @@ export async function login({ request, env, data }) {
     await sair(env, { accessToken: sessao.at, ip }).catch(() => {});
     return erro(401, 'credenciais', CREDENCIAIS, { exige_turnstile: false });
   }
-  return json(200, { ...s, csrf: sessao.csrf }, { 'set-cookie': await selarSessao(sessao, env) });
+  return json(200, { ...s, csrf: sessao.csrf, aal: sessao.aal }, { 'set-cookie': await selarSessao(sessao, env) });
 }
 
 // GET /api/sessao
@@ -89,14 +89,16 @@ export async function logout({ request, env, data }) {
   return json(200, { ok: true }, { 'set-cookie': cookieApagado() });
 }
 
-// POST /api/mfa/cadastrar — mantido para eventual reativação futura.
+// POST /api/mfa/cadastrar — MFA sob demanda: só para admin, e só enquanto não houver fator verificado.
+// (O login não exige MFA; as operações administrativas exigem, porque o banco pede aal2.)
 export async function mfaCadastrar({ env, data }) {
   const falta = precisaSessao(data);
   if (falta) return falta;
   const s = await situacao(env, data.sessao, data.ip);
-  if (s.proximo !== 'cadastrar_mfa') return erro(409, 'estado', 'O autenticador já está cadastrado.');
+  if (s.papel !== 'admin' || s.proximo === 'sem_acesso') return erro(403, 'proibido', 'O autenticador é exclusivo da equipe ID.');
 
   const fatores = await listarFatores(env, { accessToken: data.sessao.at, ip: data.ip });
+  if (fatores.some((f) => f.status === 'verified')) return erro(409, 'estado', 'O autenticador já está cadastrado.');
   for (const f of fatores.filter((x) => x.status !== 'verified')) {
     await removerFator(env, { accessToken: data.sessao.at, ip: data.ip, fatorId: f.id }).catch(() => {});
   }
@@ -108,10 +110,22 @@ export async function mfaCadastrar({ env, data }) {
   });
 }
 
-// POST /api/mfa/verificar  { codigo, fator_id? } — mantido para eventual reativação.
+// GET /api/mfa/estado — admin: informa se já existe autenticador ('verificar') ou não ('cadastrar').
+export async function mfaEstado({ env, data }) {
+  const falta = precisaSessao(data);
+  if (falta) return falta;
+  const s = await situacao(env, data.sessao, data.ip);
+  if (s.papel !== 'admin' || s.proximo === 'sem_acesso') return erro(403, 'proibido', 'O autenticador é exclusivo da equipe ID.');
+  const fatores = await listarFatores(env, { accessToken: data.sessao.at, ip: data.ip });
+  return json(200, { aal: data.sessao.aal, fator: fatores.some((f) => f.status === 'verified') ? 'verificar' : 'cadastrar' });
+}
+
+// POST /api/mfa/verificar  { codigo, fator_id? } — eleva a sessão da admin para aal2.
 export async function mfaVerificar({ request, env, data }) {
   const falta = precisaSessao(data);
   if (falta) return falta;
+  const atual = await situacao(env, data.sessao, data.ip);
+  if (atual.papel !== 'admin' || atual.proximo === 'sem_acesso') return erro(403, 'proibido', 'O autenticador é exclusivo da equipe ID.');
   const { dados, erro: e } = await lerCorpoJson(request);
   if (e) return erro(400, e, 'Requisição inválida.');
   const codigo = String(dados.codigo || '').replace(/\s/g, '');
@@ -135,7 +149,7 @@ export async function mfaVerificar({ request, env, data }) {
   }
   const sessao = novaSessao(tokens, data.sessao);
   const s = await situacao(env, sessao, data.ip);
-  return json(200, { ...s, csrf: sessao.csrf }, { 'set-cookie': await selarSessao(sessao, env) });
+  return json(200, { ...s, csrf: sessao.csrf, aal: sessao.aal }, { 'set-cookie': await selarSessao(sessao, env) });
 }
 
 // POST /api/senha  { atual, nova }
@@ -199,4 +213,8 @@ function formatarEspera(s) {
   if (s < 60) return `${s} segundos`;
   const m = Math.ceil(s / 60);
   return m === 1 ? '1 minuto' : `${m} minutos`;
+}
+
+export function metodoNaoPermitido() {
+  return erro(405, 'metodo', 'Método não permitido.');
 }

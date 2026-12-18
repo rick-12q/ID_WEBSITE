@@ -1,11 +1,11 @@
 import { CalendarDays, Clapperboard, ScrollText, ShieldCheck } from 'lucide-react';
 import { useSessao } from '../App.jsx';
-import { Rotulo, Titulo } from '../ui.jsx';
+import { Botao, Rotulo, Titulo } from '../ui.jsx';
 
 // Fase 1: o dashboard mostra só o que já é real (a conta e a segurança).
 // Os indicadores entram junto com os dados, a partir da Fase 2.
 export default function Inicio() {
-  const { sessao } = useSessao();
+  const { sessao, confirmarIdentidade } = useSessao();
   const admin = sessao.papel === 'admin';
   const primeiroNome = (sessao.nome || '').split(' ')[0];
 
@@ -33,8 +33,25 @@ export default function Inicio() {
         <article className="cartao destaque">
           <ShieldCheck size={22} aria-hidden="true" />
           <Rotulo>Segurança da conta</Rotulo>
-          <h2 className="cartao-titulo">{admin ? 'Autenticador ativo' : 'Senha própria definida'}</h2>
-          <p>{admin ? 'Toda ação de administradora exige o código do app. Sem ele, o banco nega.' : 'Você só vê os dados da sua empresa. Isso é garantido no banco de dados, não só na tela.'}</p>
+          {admin ? (
+            sessao.aal === 'aal2' ? (
+              <>
+                <h2 className="cartao-titulo">Identidade confirmada</h2>
+                <p>Nesta sessão, o código do autenticador já foi confirmado. As ações de administradora estão liberadas.</p>
+              </>
+            ) : (
+              <>
+                <h2 className="cartao-titulo">Ações protegidas por código</h2>
+                <p>O login não pede código. Ao criar, editar ou ver dados de clientes, o painel pede o código do app autenticador uma vez por sessão.</p>
+                <Botao variante="claro" icone={ShieldCheck} onClick={() => confirmarIdentidade()}>Confirmar agora</Botao>
+              </>
+            )
+          ) : (
+            <>
+              <h2 className="cartao-titulo">Senha própria definida</h2>
+              <p>Você só vê os dados da sua empresa. Isso é garantido no banco de dados, não só na tela.</p>
+            </>
+          )}
         </article>
       </section>
 

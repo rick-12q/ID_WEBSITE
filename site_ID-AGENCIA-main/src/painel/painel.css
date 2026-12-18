@@ -214,3 +214,23 @@ a.lateral-item:hover, button.lateral-item:hover { background: var(--superficie-2
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Modal ---------- */
+.modal {
+  position: fixed; inset: 0; margin: auto; width: min(92vw, 460px); max-height: 92vh; overflow-y: auto;
+  padding: 36px 32px 32px; border: 0; border-radius: var(--raio);
+  background: var(--papel); color: var(--tinta);
+  box-shadow: 0 24px 64px rgb(15 33 49 / .28);
+}
+.modal.largo { width: min(94vw, 720px); }
+.modal::backdrop { background: rgb(15 33 49 / .45); }
+.modal .titulo { font-size: clamp(28px, 3.2vw, 36px); padding-right: 32px; }
+.modal-texto { margin: 12px 0 20px; color: var(--mudo); font-size: 14.5px; }
+.modal-fechar { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--mudo); }
+.modal-fechar:hover { background: var(--superficie-2); color: var(--azul); }
+.modal-acoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.botao-claro { background: var(--papel); color: var(--azul); }
+.botao-claro:hover:not(:disabled) { background: color-mix(in srgb, var(--papel) 88%, var(--verde)); }
+.botao-perigo { background: var(--erro); color: #fff; }
+.botao-perigo:hover:not(:disabled) { background: color-mix(in srgb, var(--erro) 85%, #000); }
+.cartao.destaque .botao { justify-self: start; margin-top: 6px; }
