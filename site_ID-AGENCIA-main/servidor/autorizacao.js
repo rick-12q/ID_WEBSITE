@@ -1,15 +1,14 @@
 // Autorização das rotas de dados.
 //
-// A barreira real é o banco (RLS + is_admin() exigindo aal2). Estas funções só evitam
-// chamadas inúteis e devolvem respostas claras para o painel:
+// A barreira real é o banco (RLS + is_admin()). Estas funções evitam chamadas
+// inúteis e devolvem respostas claras para o painel:
 //  * exigirSessao(): sessão válida e próximo passo "pronto" (senha já trocada, cliente ativo).
-//  * exigirAdmin(): além disso, papel admin e MFA confirmado nesta sessão (aal2).
-//    Sem aal2, responde 403 "mfa_necessario" para o painel pedir o código (MFA sob demanda).
+//  * exigirAdmin(): além disso, papel admin.
 //  * confirmarAdminNoBanco(): antes de QUALQUER operação com a chave secreta, o próprio banco
 //    confirma is_admin() com o token da pessoa. Quem decide continua sendo o banco.
 import { erro } from './http.js';
 import { situacao } from './sessao.js';
-import { consultar, listarFatores } from './supabase.js';
+import { consultar } from './supabase.js';
 
 export async function exigirSessao(context) {
   const { env, data } = context;
@@ -24,17 +23,7 @@ export async function exigirSessao(context) {
 export async function exigirAdmin(context) {
   const r = await exigirSessao(context);
   if (r.resposta) return r;
-  const { env, data } = context;
   if (r.situacao.papel !== 'admin') return { resposta: erro(403, 'proibido', 'Área exclusiva da equipe ID.') };
-  if (data.sessao.aal !== 'aal2') {
-    const fatores = await listarFatores(env, { accessToken: data.sessao.at, ip: data.ip });
-    const temFator = fatores.some((f) => f.status === 'verified');
-    return {
-      resposta: erro(403, 'mfa_necessario', 'Confirme com o autenticador para continuar.', {
-        fator: temFator ? 'verificar' : 'cadastrar',
-      }),
-    };
-  }
   return { situacao: r.situacao };
 }
 
