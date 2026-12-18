@@ -1,7 +1,7 @@
 // Sessão em cookie HttpOnly cifrado. O navegador nunca vê um token.
 import { abrir, lerJwt, selar, tokenAleatorio } from './cripto.js';
 import { COOKIE_SESSAO, cookieApagado, cookieSessao, lerCookies } from './http.js';
-import { consultar, listarFatores, renovarSessao } from './supabase.js';
+import { consultar, renovarSessao } from './supabase.js';
 
 export const INATIVIDADE_MS = 4 * 60 * 60 * 1000; // 4 h sem uso encerram a sessão
 export const DURACAO_MAXIMA_MS = 7 * 24 * 60 * 60 * 1000; // 7 dias, mesmo com uso
@@ -66,7 +66,8 @@ export async function obterSessao(request, env, ip) {
   return { sessao, setCookie: mudou ? await selarSessao(sessao, env) : null };
 }
 
-// Decide o próximo passo de quem acabou de entrar (ou recarregou o painel).
+// Decide o próximo passo após login ou recarga. MFA administrativo está temporariamente
+// fora do fluxo obrigatório; os fatores cadastrados no Supabase não são removidos.
 export async function situacao(env, sessao, ip) {
   const perfis = await consultar(
     env,
@@ -76,12 +77,7 @@ export async function situacao(env, sessao, ip) {
   const perfil = perfis?.[0];
   if (!perfil) return { proximo: 'sem_acesso' };
 
-  if (perfil.papel === 'admin') {
-    const fatores = await listarFatores(env, { accessToken: sessao.at, ip });
-    const verificados = fatores.filter((f) => f.status === 'verified');
-    if (verificados.length === 0) return { papel: 'admin', nome: perfil.nome, proximo: 'cadastrar_mfa' };
-    if (sessao.aal !== 'aal2') return { papel: 'admin', nome: perfil.nome, proximo: 'verificar_mfa' };
-  } else {
+  if (perfil.papel !== 'admin') {
     // Cliente suspenso ou arquivado: a RLS não devolve o próprio cliente.
     const clientes = await consultar(env, sessao.at, `clientes?select=id&id=eq.${encodeURIComponent(perfil.cliente_id)}`);
     if (!clientes?.length) return { papel: 'cliente', proximo: 'sem_acesso' };
