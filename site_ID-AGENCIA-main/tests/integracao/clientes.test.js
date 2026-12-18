@@ -6,15 +6,8 @@ const amb = usarAmbiente();
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 73, 72, 68, 82]);
 
 describe('clientes: permissões', () => {
-  it('admin sem código recebe mfa_necessario em qualquer operação de cliente', async () => {
+  it('admin sem código acessa os clientes (MFA retirado)', async () => {
     const s = await amb.comoAdminSemMfa();
-    const r = await amb.chamar('GET', '/api/clientes', { sessao: s });
-    expect(r.status).toBe(403);
-    expect(r.dados).toMatchObject({ erro: 'mfa_necessario', fator: 'verificar' });
-  });
-  it('depois do código, a mesma operação funciona (step-up)', async () => {
-    const s = await amb.comoAdminSemMfa();
-    expect((await amb.chamar('POST', '/api/mfa/verificar', { sessao: s, corpo: { codigo: '123456' } })).status).toBe(200);
     const r = await amb.chamar('GET', '/api/clientes', { sessao: s });
     expect(r.status).toBe(200);
     expect(r.dados.clientes.map((c) => c.nome_empresa)).toEqual(['Empresa A', 'Empresa B']);

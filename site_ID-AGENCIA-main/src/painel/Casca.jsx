@@ -117,7 +117,9 @@ export default function Casca({ papel }) {
         </header>
         <div className="sino-desktop"><Sino papel={papel} /></div>
         <main id="conteudo-painel" className="conteudo" tabIndex={-1}>
-          <Outlet />
+          <div key={local.pathname} className="transicao">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

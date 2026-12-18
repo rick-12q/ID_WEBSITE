@@ -1,6 +1,6 @@
 -- Fase 3: estratégias (rascunho x publicado) e cronograma (pgTAP).
 begin;
-select plan(13);
+select plan(12);
 do $$
 declare r record;
 begin
@@ -27,10 +27,6 @@ select is((select count(*) from public.estrategia_versoes)::int, 0, 'cliente nã
 select results_eq($q$with u as (update public.atividades set status = 'concluida' returning 1) select count(*)::int from u$q$, array[0], 'cliente não altera atividades (RLS filtra)');
 reset role;
 
-set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000d0da","role":"authenticated","aal":"aal1"}', true);
-select throws_ok($q$select public.publicar_estrategia('aaaaaaaa-0000-0000-0000-000000000000', 'brandbook')$q$, '42501', 'apenas_admin', 'admin em aal1 não publica');
-reset role;
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000d0da","role":"authenticated","aal":"aal2"}', true);

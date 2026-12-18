@@ -2,7 +2,7 @@ import { CalendarDays, Clapperboard, Gauge, ScrollText, ShieldCheck, Users, Wren
 import { Link } from 'react-router-dom';
 import { useSessao } from '../App.jsx';
 import { LogoCliente } from '../componentes.jsx';
-import { Botao, Carregando, ErroCarga, Rotulo, Selo, Titulo, dataCurta, numero, useApi } from '../ui.jsx';
+import { Carregando, ErroCarga, Rotulo, Selo, Titulo, dataCurta, numero, useApi } from '../ui.jsx';
 
 const CATEGORIAS = { gravacao: 'Gravação', reuniao: 'Reunião', entrega: 'Entrega', publicacao: 'Publicação', aprovacao: 'Aprovação', revisao: 'Revisão', outro: 'Outro' };
 
@@ -27,10 +27,9 @@ function Indicador({ icone: Icone, rotulo, valor, para, destaque }) {
 }
 
 function InicioAdmin() {
-  const { sessao, confirmarIdentidade } = useSessao();
+  const { sessao } = useSessao();
   const primeiroNome = (sessao.nome || '').split(' ')[0];
-  const aal2 = sessao.aal === 'aal2';
-  const { dados, erro, carregando, recarregar } = useApi(aal2 ? 'admin/resumo' : null);
+  const { dados, erro, carregando, recarregar } = useApi('admin/resumo');
   const r = dados?.resumo;
   const uso = dados?.uso;
   const pctUso = uso ? Math.round((uso.requisicoes / uso.limite) * 100) : null;
@@ -43,18 +42,8 @@ function InicioAdmin() {
         <p className="pagina-texto">O que está pedindo atenção agora.</p>
       </header>
 
-      {!aal2 && (
-        <section className="cartao destaque">
-          <ShieldCheck size={22} aria-hidden="true" />
-          <Rotulo>Segurança</Rotulo>
-          <h2 className="cartao-titulo">Confirme com o código para ver os clientes.</h2>
-          <p>O login não pede código. Os dados dos clientes, sim: uma vez por sessão, com o app autenticador.</p>
-          <Botao variante="claro" icone={ShieldCheck} onClick={() => confirmarIdentidade()}>Confirmar agora</Botao>
-        </section>
-      )}
-
-      {aal2 && erro && <ErroCarga erro={erro} aoTentar={recarregar} />}
-      {aal2 && carregando && !dados && <Carregando texto="Carregando indicadores…" />}
+      {erro && <ErroCarga erro={erro} aoTentar={recarregar} />}
+      {carregando && !dados && <Carregando texto="Carregando indicadores…" />}
       {r && (
         <>
           <section className="indicadores">
@@ -116,12 +105,6 @@ function InicioAdmin() {
               ) : (
                 <p>Sem medição ainda. O monitor do Cloudflare registra o consumo a cada hora quando está configurado.</p>
               )}
-            </article>
-            <article className="cartao">
-              <ShieldCheck size={22} aria-hidden="true" />
-              <Rotulo>Segurança</Rotulo>
-              <h2 className="cartao-titulo">Identidade confirmada</h2>
-              <p>Nesta sessão, o código do autenticador já foi confirmado. As ações de administradora estão liberadas.</p>
             </article>
           </section>
         </>

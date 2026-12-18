@@ -146,13 +146,13 @@ select is((select count(*) from public.atividades), 0::bigint, 'suspenso não v�
 reset role;
 
 -- ---------------------------------------------------------------
--- 5. Admin sem MFA (aal1): sem poder de admin
+-- 5. Admin sem MFA (aal1): MFA retirado em 18/12/2026, perfil admin basta
 -- ---------------------------------------------------------------
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000d0da","role":"authenticated","aal":"aal1"}', true);
-select is((select count(*) from public.clientes), 0::bigint, 'admin sem MFA não vê clientes');
-select throws_ok($q$insert into public.clientes (nome_empresa) values ('X')$q$, '42501', null, 'admin sem MFA não cria cliente');
-select is((select count(*) from public.perfis), 1::bigint, 'admin sem MFA lê só o próprio perfil (para saber que precisa do MFA)');
+select is((select count(*) from public.clientes), 3::bigint, 'admin sem MFA vê os clientes');
+select ok(public.is_admin(), 'is_admin() não depende mais do aal2');
+select ok((select count(*) from public.perfis) > 1, 'admin lê todos os perfis');
 reset role;
 
 -- ---------------------------------------------------------------

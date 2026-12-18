@@ -91,6 +91,9 @@ h1, h2, h3, b { font-weight: 400; }
 .topo-nav a[aria-current]::after { transform: none; transform-origin: 0 50%; }
 @media (hover: hover) { .topo-nav a:hover::after { transform: none; transform-origin: 0 50%; } }
 .topo-contato { display: flex; gap: 8px; }
+.topo-cliente { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; margin-right: 8px; border: 1px solid var(--borda); border-radius: 999px; font-size: 1rem; text-decoration: none; white-space: nowrap; transition: background-color .25s, color .25s, border-color .25s; }
+@media (hover: hover) { .topo-cliente:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); } }
+.menu-cliente { display: block; margin: 8px 0 4px; padding: 14px 20px; border-radius: 999px; background: var(--ink); color: var(--bg); text-align: center; text-decoration: none; font-weight: 600; }
 .topo-contato a { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 46px; font-size: 1.0625rem;  text-decoration: none; white-space: nowrap; transition: border-radius .45s var(--saida), background-color .25s, color .25s; }
 .topo-whats { padding: 0 18px; background: var(--ink); color: var(--bg); border-radius: 999px; }
 .topo-insta { width: 46px; border: 1px solid var(--borda); border-radius: 999px; }
@@ -319,6 +322,7 @@ h1, h2, h3, b { font-weight: 400; }
 /* ---------- Celular e tablet ---------- */
 @media (max-width: 999px) {
   .topo-nav, .topo-contato { display: none; }
+  .topo-cliente { height: 40px; padding: 0 14px; font-size: .9375rem; margin-right: 4px; }
   .topo-barra { height: 64px; }
   .topo-logo svg { height: 42px; width: auto; }
 
@@ -412,6 +416,8 @@ h1, h2, h3, b { font-weight: 400; }
   .socia p { font-size: 1rem; line-height: 1.38; }
 }
 @media (max-width: 480px) {
+  .topo-cliente { padding: 0 12px; font-size: .875rem; }
+  .topo-cliente svg { display: none; }
   .form { grid-template-columns: minmax(0, 1fr); }
 }
 

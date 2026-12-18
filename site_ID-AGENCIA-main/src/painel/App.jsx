@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { api, definirConfirmadorMfa, esquecerCsrf, rotaDoPasso } from './api.js';
-import ConfirmarMfa from './ConfirmarMfa.jsx';
+import { api, esquecerCsrf, rotaDoPasso } from './api.js';
 import Casca from './Casca.jsx';
 import { Carregando } from './ui.jsx';
 import CadastrarMfa from './telas/CadastrarMfa.jsx';
@@ -41,35 +40,6 @@ export default function App() {
     recarregar();
   }, [recarregar]);
 
-  // MFA sob demanda: qualquer chamada que receba "mfa_necessario" abre o modal.
-  const [pedidoMfa, setPedidoMfa] = useState(null);
-  const resolverMfa = useRef(null);
-  useEffect(() => {
-    definirConfirmadorMfa(
-      (fator) =>
-        new Promise((resolve) => {
-          resolverMfa.current = resolve;
-          setPedidoMfa({ fator });
-        })
-    );
-    return () => definirConfirmadorMfa(null);
-  }, []);
-  const concluirMfa = useCallback((ok, s) => {
-    setPedidoMfa(null);
-    if (ok && s) setSessao((atual) => ({ ...atual, ...s }));
-    resolverMfa.current?.(ok);
-    resolverMfa.current = null;
-  }, []);
-  const confirmarIdentidade = useCallback(
-    async () => {
-      const fator = await api('mfa/estado').then((r) => r.fator).catch(() => 'verificar');
-      return new Promise((resolve) => {
-        resolverMfa.current = resolve;
-        setPedidoMfa({ fator });
-      });
-    },
-    []
-  );
 
   // Depois de cada etapa (login, MFA, senha), vai para o próximo passo que o servidor indicar.
   const avancar = useCallback(
@@ -97,8 +67,7 @@ export default function App() {
   if (sessao === undefined) return <Carregando texto="Abrindo o painel…" />;
 
   return (
-    <ContextoSessao.Provider value={{ sessao, recarregar, avancar, sair, confirmarIdentidade }}>
-      {pedidoMfa && <ConfirmarMfa fator={pedidoMfa.fator} aoConcluir={concluirMfa} />}
+    <ContextoSessao.Provider value={{ sessao, recarregar, avancar, sair }}>
       <Routes>
         <Route path="/entrar" element={sessao ? <Navigate to={rotaDoPasso(sessao)} replace /> : <Entrar />} />
         <Route path="/mfa/cadastrar" element={<Etapa passo="cadastrar_mfa"><CadastrarMfa /></Etapa>} />

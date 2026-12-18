@@ -5,6 +5,9 @@ import { rotas } from '../routes.js';
 import { Monogram } from './Logo.jsx';
 import { externo, Icon } from './ui.jsx';
 
+// Endereço do painel: no build do Cloudflare é o mesmo site; no GitHub Pages, o projeto painel-id.pages.dev.
+const PAINEL_URL = import.meta.env.VITE_PAINEL_URL || (import.meta.env.BASE_URL === '/' ? '/painel/' : 'https://painel-id.pages.dev/painel/');
+
 export default function Header({ path, menu, setMenu }) {
   const [rolou, setRolou] = useState(false);
   const botao = useRef(null);
@@ -49,6 +52,10 @@ export default function Header({ path, menu, setMenu }) {
             </Link>
           ))}
         </nav>
+        <a className="topo-cliente" href={PAINEL_URL}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+          Área do cliente
+        </a>
         <div className="topo-contato">
           <a className="topo-insta" href={linkInstagram} {...externo} aria-label={`Instagram @${contato.instagram}`}>
             <Icon name="instagram" size={22} />
@@ -72,6 +79,7 @@ export default function Header({ path, menu, setMenu }) {
             <b>{r.nome}</b><span>{r.resumo}</span>
           </Link>
         ))}
+        <a className="menu-cliente" href={PAINEL_URL} onClick={() => setMenu(false)}>Área do cliente</a>
         <div className="menu-contato">
           <a href={linkWhatsApp()} {...externo}>
             <Icon name="whatsapp" size={20} /> WhatsApp

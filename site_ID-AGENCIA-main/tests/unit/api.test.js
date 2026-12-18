@@ -267,18 +267,10 @@ describe('MFA sob demanda das administradoras', () => {
     expect(r.corpo.proximo).toBe('pronto');
     expect(r.corpo.aal).toBe('aal1');
   });
-  it('operação administrativa em aal1 pede o cadastro do autenticador', async () => {
+  it('operação administrativa funciona sem MFA (retirado em 18/12/2026)', async () => {
     const r = await entrar('admin@teste.local', 'senha-admin-forte');
     const s = await chamar('GET', '/api/admin-teste', { cookie: r.cookie, rota: rotaAdmin });
-    expect(s.status).toBe(403);
-    expect(s.corpo.erro).toBe('mfa_necessario');
-    expect(s.corpo.fator).toBe('cadastrar');
-  });
-  it('com fator já cadastrado, pede só a verificação', async () => {
-    sb.estado.usuarios['admin@teste.local'].fatores.push({ id: 'f-ok', factor_type: 'totp', status: 'verified' });
-    const r = await entrar('admin@teste.local', 'senha-admin-forte');
-    const s = await chamar('GET', '/api/admin-teste', { cookie: r.cookie, rota: rotaAdmin });
-    expect(s.corpo.fator).toBe('verificar');
+    expect(s.status).toBe(200);
   });
   it('cadastro + código certo eleva a sessão para aal2 e libera a operação', async () => {
     const r = await entrar('admin@teste.local', 'senha-admin-forte');
