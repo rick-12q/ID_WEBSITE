@@ -527,3 +527,103 @@ a.indicador:hover { border-color: var(--fio-verde); translate: 0 -1px; }
 .aviso-privacidade { margin-top: 18px; font-size: 12.5px; color: var(--mudo); }
 a.botao { text-decoration: none; justify-self: start; }
 .form-comentario .botao { justify-self: start; }
+
+/* =====================================================================
+   Refinamento visual e movimento (dez/2026)
+   Menos ruído: rótulos em caixa normal, títulos numa voz só,
+   movimento só para mostrar o que mudou. Tudo respeita reduced-motion.
+   ===================================================================== */
+:root { --suave: cubic-bezier(.22, 1, .36, 1); --mola: cubic-bezier(.34, 1.4, .64, 1); }
+
+/* Tipografia: sem eyebrow em caixa alta acima de cada título */
+.pagina-topo > .rotulo { display: none; }
+.rotulo { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--mudo); }
+.titulo { letter-spacing: -.035em; text-wrap: balance; }
+.titulo em { font-style: inherit; color: inherit; }
+.coluna-topo h3, .cal-dia-nome, .tabela th, .bloco-titulo, .lateral-marca small { text-transform: none; letter-spacing: 0; }
+.coluna-topo h3 { font-size: 13.5px; font-weight: 600; }
+.cal-dia-nome { font-size: 12.5px; font-weight: 600; }
+.tabela th { font-size: 12.5px; color: var(--mudo); font-weight: 600; }
+.bloco-titulo { font-size: 14px; font-weight: 600; }
+.lateral-marca small { font-size: 12px; font-weight: 500; color: var(--mudo); }
+.pagina-texto { max-width: 62ch; }
+
+/* Troca de página: entra suave, sem "saltar" */
+.pagina { animation: none; }
+.transicao { animation: entrar .38s var(--suave) both; }
+@keyframes entrar { from { opacity: 0; transform: translateY(6px); } }
+
+/* Menu lateral: indicador que desliza para o item ativo */
+.lateral-item { position: relative; transition: background-color .2s, color .2s; border-left-color: transparent !important; }
+.lateral-item::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 3px; background: var(--verde); transform: scaleY(0); transition: transform .35s var(--suave); }
+.lateral-item.active::before { transform: scaleY(1); }
+.lateral-item svg { transition: transform .25s var(--suave); }
+a.lateral-item:hover svg { transform: translateX(2px); }
+
+/* Botões: resposta ao toque */
+.botao { transition: background-color .2s, color .2s, border-color .2s, transform .15s var(--suave), box-shadow .2s; }
+.botao:active:not(:disabled) { transform: scale(.97); }
+.botao-cheio:hover:not(:disabled) { box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--azul) 70%, transparent); }
+.botao-icone, .pilula, .atalho, .aba, .sino { transition: background-color .2s, color .2s, border-color .2s, transform .15s var(--suave); }
+.pilula:active, .botao-icone:active, .sino:active { transform: scale(.95); }
+:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+
+/* Abas: sublinhado que cresce a partir do centro */
+.aba { position: relative; border-bottom-color: transparent !important; }
+.aba::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--verde); transform: scaleX(0); transition: transform .3s var(--suave); }
+.aba.ativa::after { transform: scaleX(1); }
+
+/* Modais: abrem com escala curta e fundo esmaecendo */
+.modal[open] { animation: modal-abrir .32s var(--suave); }
+.modal[open]::backdrop { animation: fundo .3s ease; }
+@keyframes modal-abrir { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+@keyframes fundo { from { opacity: 0; } }
+
+/* Carregando: esqueleto em vez de spinner */
+.carregando { min-height: 160px; align-items: flex-start; justify-content: flex-start; }
+.esqueleto { display: grid; gap: 12px; width: min(100%, 560px); }
+.esqueleto i { display: block; height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--superficie-2) 0%, color-mix(in srgb, var(--superficie-2) 40%, #fff) 50%, var(--superficie-2) 100%); background-size: 200% 100%; animation: brilho 1.3s linear infinite; }
+.esqueleto i:nth-child(1) { width: 60%; height: 22px; }
+.esqueleto i:nth-child(3) { width: 82%; }
+@keyframes brilho { to { background-position: -200% 0; } }
+
+/* Indicadores e listas: hover só onde há destino */
+a.indicador, .item-cliente, .post, .card-estrategia, .item-roteiro, .notificacao { transition: transform .25s var(--suave), box-shadow .25s, border-color .2s; }
+.indicador-valor { animation: numero .6s var(--suave) both; }
+@keyframes numero { from { opacity: 0; transform: translateY(4px); } }
+
+/* Cronograma: card levanta ao arrastar, coluna "respira" ao receber */
+.card-atividade { transition: transform .2s var(--suave), box-shadow .2s, opacity .2s; }
+.card-atividade:active[draggable=true] { transform: rotate(-1deg) scale(1.02); box-shadow: 0 14px 30px -12px rgb(15 33 49 / .35); }
+.coluna { transition: background-color .2s, border-color .2s, transform .2s var(--suave); }
+.coluna.sobre { transform: scale(1.01); }
+.coluna-itens > * { animation: entrar .3s var(--suave) both; }
+
+/* Aprovação: o selo muda com um pulso curto */
+.selo { transition: background-color .3s, color .3s; }
+.avaliacao-feita .selo { animation: pulso .5s var(--mola); }
+@keyframes pulso { 0% { transform: scale(.9); } 100% { transform: none; } }
+
+/* Sino com contagem nova */
+.sino-contagem { animation: pulso .45s var(--mola); }
+
+/* Superfícies: menos "cartão genérico" — borda fina, sem sombra padrão */
+.cartao { box-shadow: none; }
+.indicador { border-radius: 14px; }
+.indicador.destaque { box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--azul) 80%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Dashboard: indicadores como uma régua contínua, não uma grade de cartões */
+.indicadores { gap: 0; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border: 1px solid var(--fio); border-radius: 18px; background: #fff; overflow: hidden; margin-bottom: 36px; }
+.indicador { border: 0; border-radius: 0; background: transparent; padding: 22px 22px 20px; box-shadow: inset -1px 0 0 var(--fio), inset 0 -1px 0 var(--fio); }
+a.indicador:hover { transform: none; background: var(--superficie); }
+.indicador-valor { font-size: 44px; }
+.indicador.destaque { background: color-mix(in srgb, var(--erro) 7%, #fff); box-shadow: inset -1px 0 0 var(--fio), inset 0 -1px 0 var(--fio), inset 0 3px 0 var(--erro); }
+.indicador.destaque > svg { color: var(--erro); }
+.indicador.destaque .indicador-valor { color: var(--azul); }
+.indicador.destaque .indicador-rotulo { color: var(--mudo); }
+.cartoes.dois + .cartoes.dois { margin-top: 18px; }
+.cartoes.dois:has(> .cartao:only-child) { grid-template-columns: minmax(0, 1fr); max-width: 560px; }

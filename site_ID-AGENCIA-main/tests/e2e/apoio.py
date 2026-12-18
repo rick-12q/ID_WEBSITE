@@ -65,8 +65,6 @@ def admin_logada(nav, celular=False):
     ctx, page = nova_pagina(nav, celular)
     entrar(page, "duda@id.test", "Senha-da-Duda-2026")
     expect(page).to_have_url(f"{BASE}/painel/admin")
-    page.get_by_role("button", name="Confirmar agora").click()
-    confirmar_codigo(page)
     expect(page.locator(".indicadores")).to_be_visible()
     return ctx, page
 

@@ -1,6 +1,6 @@
 -- Fase 2: acessos, exclusão protegida, limites, logos (pgTAP).
 begin;
-select plan(24);
+select plan(22);
 
 do $$
 declare r record;
@@ -56,13 +56,6 @@ select is((select count(*) from storage.objects where bucket_id = 'logos')::int,
 select throws_ok($q$insert into storage.objects (bucket_id, name) values ('logos', 'aaaaaaaa-0000-0000-0000-000000000000/x.png')$q$, '42501', null, 'cliente não envia logo');
 select ok(public.registrar_acao('teste', 2, 600) and public.registrar_acao('teste', 2, 600), 'limite permite até o máximo');
 select ok(not public.registrar_acao('teste', 2, 600), 'limite bloqueia acima do máximo');
-reset role;
-
--- Admin sem MFA (aal1): nada
-set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000d0da","role":"authenticated","aal":"aal1"}', true);
-select throws_ok($q$select public.vincular_acesso_cliente('00000000-0000-0000-0000-0000000000ff','bbbbbbbb-0000-0000-0000-000000000000','x')$q$, '42501', 'apenas_admin', 'admin em aal1 não vincula acesso');
-select is(public.resumo_admin(), null, 'admin em aal1 não recebe resumo');
 reset role;
 
 -- Admin com MFA (aal2)

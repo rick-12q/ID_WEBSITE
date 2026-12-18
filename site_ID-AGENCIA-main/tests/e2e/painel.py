@@ -26,8 +26,8 @@ def fase1(nav):
     entrar(page, "duda@id.test", "Senha-da-Duda-2026")
     expect(page).to_have_url(f"{BASE}/painel/admin")
     ok(True, "admin entra só com senha (MFA não é exigido no login)")
-    expect(page.get_by_text("Confirme com o código para ver os clientes")).to_be_visible()
-    ok(True, "dashboard em aal1 mostra o pedido de confirmação")
+    expect(page.locator(".indicadores")).to_be_visible()
+    ok(True, "dashboard carrega os indicadores sem pedir código")
     foto(page, "02-admin-aal1")
 
     cookies = {c["name"]: c for c in ctx.cookies()}
@@ -38,33 +38,11 @@ def fase1(nav):
     r = page.evaluate("""async () => { const r = await fetch('/api/logout', {method:'POST', headers:{'content-type':'application/json'}, body:'{}'}); return [r.status, (await r.json()).erro]; }""")
     ok(r == [403, "csrf"], "POST sem token CSRF é recusado")
 
-    # Operação administrativa direto pela URL: abre o modal do código (step-up) e depois carrega.
     page.goto(f"{BASE}/painel/admin/clientes")
-    expect(page.locator("dialog.modal[open]")).to_be_visible()
-    ok(True, "abrir Clientes em aal1 pede o código (MFA sob demanda)")
-    foto(page, "03-mfa-sob-demanda")
-    confirmar_codigo(page, "000000")
-    expect(page.locator("dialog.modal[open]").get_by_role("alert")).to_contain_text("Código incorreto")
-    ok(True, "código errado é recusado")
-    confirmar_codigo(page)
     expect(page.get_by_text("Clínica Aurora")).to_be_visible()
-    ok(True, "código certo libera e a lista carrega sem recarregar a página")
+    ok(page.locator("dialog.modal[open]").count() == 0, "clientes abrem sem modal de código (MFA retirado)")
     s = page.evaluate("fetch('/api/sessao').then(r => r.json())")
-    ok(s.get("aal") == "aal2", "sessão elevada para aal2")
     ok("eyJ" not in str(s), "/api/sessao não devolve tokens")
-    ctx.close()
-
-    # Isa: ainda sem autenticador → modal de cadastro com QR
-    ctx, page = nova_pagina(nav)
-    entrar(page, "isa@id.test", "Senha-da-Isa-2026")
-    expect(page).to_have_url(f"{BASE}/painel/admin")
-    page.get_by_role("button", name="Confirmar agora").click()
-    expect(page.locator("dialog.modal[open] img.qr")).to_be_visible()
-    ok(page.evaluate("document.querySelector('dialog img.qr').naturalWidth") > 0, "sem autenticador: modal mostra o QR para cadastrar")
-    foto(page, "04-mfa-cadastro")
-    confirmar_codigo(page)
-    expect(page.locator(".indicadores")).to_be_visible()
-    ok(True, "cadastro do autenticador libera o dashboard")
     ctx.close()
 
     # Cliente não acessa área admin

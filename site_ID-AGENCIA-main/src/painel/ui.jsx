@@ -5,12 +5,8 @@ import { api } from './api.js';
 // Título no padrão da marca: Playfair, um trecho em *itálico verde*.
 export function Titulo({ texto, nivel = 1, className = '' }) {
   const Tag = `h${nivel}`;
-  const partes = texto.split(/(\*[^*]+\*)/);
-  return (
-    <Tag className={`titulo ${className}`}>
-      {partes.map((p, i) => (p.startsWith('*') ? <em key={i}>{p.slice(1, -1)}</em> : p))}
-    </Tag>
-  );
+  // Os textos ainda trazem *ênfase*; o destaque em itálico foi retirado do visual (título inteiro, uma voz só).
+  return <Tag className={`titulo ${className}`}>{texto.replace(/\*/g, '')}</Tag>;
 }
 
 export function Rotulo({ children }) {
@@ -69,8 +65,8 @@ export function Aviso({ children, tipo = 'erro' }) {
 export function Carregando({ texto = 'Carregando…' }) {
   return (
     <div className="carregando" role="status">
-      <LoaderCircle className="gira" size={22} aria-hidden="true" />
-      <span>{texto}</span>
+      <span className="esqueleto" aria-hidden="true"><i /><i /><i /></span>
+      <span className="sr">{texto}</span>
     </div>
   );
 }

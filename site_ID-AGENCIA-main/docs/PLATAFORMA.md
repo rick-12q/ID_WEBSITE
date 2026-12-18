@@ -14,8 +14,8 @@ Painel de gestão de clientes da ID, no mesmo projeto do site institucional.
 | 5 | Métricas manuais (gráfico, comparação de períodos, CSV), notificações, lembretes de compromissos | Métricas, notificações (sino), atualizações recentes |
 | 6 | Solicitações LGPD (responder), exportação dos dados de um cliente | Política de privacidade, preferências, solicitações, baixar os próprios dados |
 
-### MFA sob demanda
-O login não pede código. O banco continua exigindo `aal2` em `is_admin()` (nada foi afrouxado): toda rota de dados de clientes chamada por admin em `aal1` responde `403 mfa_necessario`, o painel abre o modal do código (ou do cadastro do autenticador, na primeira vez), a sessão sobe para `aal2` e a operação é repetida. Operações com a chave secreta (criar acesso, nova senha, bloquear login) só acontecem depois de o banco confirmar `is_admin()` com o token da própria admin.
+### Sem MFA (decisão de 18/12/2026)
+O MFA foi retirado a pedido da equipe. A migração `20261223000100_sem_mfa.sql` recria `is_admin()` sem exigir `aal2`; a RLS continua igual (admin vê tudo, cliente só o dele). Para reativar no futuro, basta recriar `is_admin()` com `and public.mfa_verificado()` — rotas e telas de MFA ficaram no código, sem uso. A segurança das contas de admin passa a depender só da senha: use senhas longas e únicas.
 
 ### Visualizador isolado (Brandbook / Diagnóstico)
 O HTML colado nunca entra no documento do painel. Vai por `postMessage` para `/visualizador/`, carregado em `<iframe sandbox="allow-scripts">` (origem opaca: sem cookies, sem localStorage, sem acesso ao painel nem à /api). Lá ele é lido de forma inerte, os botões `copyHex(this)` / `copyCode('id', this)` / `data-copiar` viram atributos de dados, e o DOMPurify remove scripts, handlers, iframes, formulários e URLs perigosas. A CSP do visualizador só permite o próprio script. Copiar e abrir link externo são pedidos validados (canal aleatório, origem, tipo e tamanho) que o painel atende — link externo com confirmação. Avisos de CSP no console do visualizador (“inline event handler… blocked”) são a segunda camada bloqueando, não erro.
@@ -110,11 +110,11 @@ bash scripts/e2e.sh /tmp/capturas   # salva capturas de tela em /tmp/capturas
 3. **Authentication → Rate Limits**: ligar *Enable IP address forwarding* (`Sb-Forwarded-For`).
 4. **Settings → API Keys**: criar uma chave publicável e uma secreta do formato novo (`sb_publishable_…` / `sb_secret_…`).
 5. **SQL Editor**: rodar as migrações **em ordem**, uma de cada vez (todas aditivas: não apagam nada):
-   `20261217000100_fundacao.sql` (já rodada) → `20261218000100_fase2_clientes.sql` → `20261219000100_fase3_operacao.sql` → `20261220000100_fase4_conteudo.sql` → `20261221000100_fase5_notificacoes.sql` → `20261222000100_fase6_lgpd.sql`.
+   `20261217000100_fundacao.sql` (já rodada) → `20261218000100_fase2_clientes.sql` → `20261219000100_fase3_operacao.sql` → `20261220000100_fase4_conteudo.sql` → `20261221000100_fase5_notificacoes.sql` → `20261222000100_fase6_lgpd.sql` → `20261223000100_sem_mfa.sql`.
    A da Fase 2 cria o bucket privado `logos` (Storage, 1 GB grátis) e as políticas dele.
 6. **Authentication → Users → Add user**: criar as contas da Duda e da Isa (cada uma define a própria senha).
 7. **SQL Editor**: `select public.promover_admin('email-da-duda', 'Duda');` e o mesmo para a Isa.
-8. O autenticador (MFA) é pedido na primeira operação com dados de clientes, não no login.
+8. Sem MFA: o login com e-mail e senha já libera o painel da equipe.
 
 ### Cloudflare (plano Free)
 1. **Workers & Pages → Create → Pages → Connect to Git**: repositório `ID_WEBSITE`.

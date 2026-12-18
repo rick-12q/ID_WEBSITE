@@ -16,11 +16,10 @@ describe('login e MFA sob demanda (banco real)', () => {
     const isa = await amb.entrar('isa@id.test', 'Senha-da-Isa-2026');
     expect((await amb.chamar('GET', '/api/mfa/estado', { sessao: isa })).dados.fator).toBe('cadastrar');
   });
-  it('no banco, admin em aal1 não é admin; em aal2 é', async () => {
+  it('no banco, admin é admin com aal1 (MFA retirado)', async () => {
     const { sb, ids } = amb;
-    const aal1 = await sb.comoPapel('authenticated', { sub: ids.admin, aal: 'aal1' }, async (c) => (await c.query('select public.is_admin() v')).rows[0].v);
-    const aal2 = await sb.comoPapel('authenticated', { sub: ids.admin, aal: 'aal2' }, async (c) => (await c.query('select public.is_admin() v')).rows[0].v);
-    expect(aal1).toBe(false);
-    expect(aal2).toBe(true);
+    const v = await sb.comoPapel('authenticated', { sub: ids.admin, aal: 'aal1' }, async (c) => (await c.query('select public.is_admin() v')).rows[0].v);
+    expect(v).toBe(true);
   });
+;
 });
