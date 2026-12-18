@@ -175,7 +175,13 @@ export async function senha({ request, env, data }) {
     throw falha;
   }
 
-  await trocarSenha(env, { accessToken: data.sessao.at, ip: data.ip, novaSenha: dados.nova });
+  try {
+    await trocarSenha(env, { accessToken: data.sessao.at, ip: data.ip, novaSenha: dados.nova });
+  } catch (falha) {
+    const r = erroAoTrocarSenha(falha);
+    if (r) return r;
+    throw falha;
+  }
   await marcarSenhaTrocada(env, data.sessao.uid);
   await sair(env, { accessToken: data.sessao.at, ip: data.ip, escopo: 'global' }).catch(() => {});
   return json(200, { ok: true, proximo: 'entrar' }, { 'set-cookie': cookieApagado() });
@@ -235,4 +241,22 @@ export async function eu({ env, data }) {
   } catch {
     return json(200, { logado: false }, { 'cache-control': 'no-store' });
   }
+}
+
+// Recusas do Supabase Auth ao trocar senha viram mensagens claras (antes caíam no erro genérico).
+// A causa mais comum: requisitos de senha configurados no painel do Supabase
+// (Authentication → Sign In / Providers → Email: tamanho mínimo e caracteres obrigatórios).
+export function erroAoTrocarSenha(falha) {
+  if (!(falha instanceof ErroSupabase)) return null;
+  console.error('trocar senha', falha.status, falha.codigo, falha.message);
+  if (falha.codigo === 'weak_password') {
+    return erro(400, 'senha_fraca', 'O Supabase recusou esta senha por ser fraca. Use letras maiúsculas e minúsculas, números e um símbolo (ex.: !, @, #).');
+  }
+  if (falha.codigo === 'same_password') return erro(400, 'senha_igual', 'A senha nova precisa ser diferente da atual.');
+  if (falha.codigo === 'reauthentication_needed' || falha.codigo === 'reauthentication_not_valid') {
+    return erro(401, 'sessao', 'Por segurança, entre de novo e troque a senha logo em seguida.');
+  }
+  if (falha.status === 401 || falha.status === 403) return erro(401, 'sessao', 'Sua sessão terminou. Entre de novo.');
+  if (falha.status === 422 || falha.status === 400) return erro(400, 'senha_recusada', `O Supabase recusou a troca: ${falha.message || falha.codigo}`);
+  return null;
 }

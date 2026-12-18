@@ -145,5 +145,9 @@ export function senhaTemporaria() {
     const b = crypto.getRandomValues(new Uint8Array(32));
     for (const x of b) if (x < limite && saida.length < 16) saida.push(alfabeto[x % alfabeto.length]);
   }
+  // Garante maiúscula, minúscula e número (o hífen é o símbolo), para passar nos requisitos do Supabase.
+  if (!saida.some((c) => /[A-Z]/.test(c))) saida[0] = 'K';
+  if (!saida.some((c) => /[a-z]/.test(c))) saida[1] = 'm';
+  if (!saida.some((c) => /[0-9]/.test(c))) saida[2] = '7';
   return [0, 4, 8, 12].map((i) => saida.slice(i, i + 4).join('')).join('-');
 }
