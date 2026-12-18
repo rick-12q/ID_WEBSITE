@@ -38,7 +38,7 @@ export default defineConfig({
   build: {
     // Cloudflare: duas entradas independentes (o site não carrega nada do painel).
     // GitHub Pages: configuração original, saída idêntica à de antes.
-    rollupOptions: comPainel ? { input: { site: 'index.html', painel: 'painel/index.html' } } : {},
+    rollupOptions: comPainel ? { input: { site: 'index.html', painel: 'painel/index.html', visualizador: 'visualizador/index.html' } } : {},
   },
   server: {
     // Em desenvolvimento, /api vai para o `wrangler pages dev` (porta 8788).

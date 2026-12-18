@@ -2,6 +2,7 @@
 // Cada rota: método, padrão (com :parametros) e função. Parâmetros chegam em context.params.
 import * as rotas from './rotas.js';
 import * as clientes from './rotas/clientes.js';
+import * as operacao from './rotas/operacao.js';
 
 const TABELA = [];
 
@@ -45,6 +46,19 @@ registrar('POST', '/api/clientes/:id/acesso/nova-senha', clientes.novaSenhaTempo
 registrar('GET', '/api/clientes/:id/logo', clientes.verLogo);
 registrar('POST', '/api/clientes/:id/logo', clientes.enviarLogo);
 registrar('POST', '/api/clientes/:id/logo/remover', clientes.removerLogo);
+
+// Fase 3 · cronograma e estratégias
+registrar('GET', '/api/atividades', operacao.listarAtividades);
+registrar('POST', '/api/atividades', operacao.criarAtividade);
+registrar('POST', '/api/atividades/:id', operacao.editarAtividade);
+registrar('POST', '/api/atividades/:id/excluir', operacao.excluirAtividade);
+registrar('GET', '/api/estrategias', operacao.listarEstrategias);
+registrar('POST', '/api/estrategias/versoes/:id/restaurar', operacao.restaurarVersao);
+registrar('GET', '/api/estrategias/:tipo/html', operacao.htmlEstrategia);
+registrar('GET', '/api/estrategias/:tipo/versoes', operacao.versoesEstrategia);
+registrar('POST', '/api/estrategias/:tipo/rascunho', operacao.salvarRascunho);
+registrar('POST', '/api/estrategias/:tipo/publicar', operacao.publicarEstrategia);
+registrar('POST', '/api/estrategias/:tipo/despublicar', operacao.despublicarEstrategia);
 
 export async function despachar(context) {
   const url = new URL(context.request.url);

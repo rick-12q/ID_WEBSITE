@@ -1,8 +1,9 @@
-import { Archive, ArrowLeft, CalendarDays, ChartColumn, Check, Clapperboard, Compass, Copy, ImageUp, KeyRound, PauseCircle, PlayCircle, ScrollText, Trash2, UserPlus } from 'lucide-react';
+import { Archive, ArrowLeft, Check, Copy, ImageUp, KeyRound, PauseCircle, PlayCircle, Trash2, UserPlus } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api.js';
 import { LogoCliente } from '../../componentes.jsx';
+import { MODULOS_DO_CLIENTE } from './modulosDoCliente.jsx';
 import { Abas, Aviso, Botao, Campo, CampoCor, Carregando, Confirmar, ErroCarga, Modal, Rotulo, Selo, Titulo, Vazio, dataHora, useApi } from '../../ui.jsx';
 
 const NOMES_TABELA = { clientes: 'Cadastro', atividades: 'Cronograma', estrategias: 'Estratégia', conteudos: 'Conteúdo', roteiros: 'Roteiro', metricas: 'Métricas' };
@@ -12,8 +13,9 @@ const NOMES_STATUS = {
 };
 
 export default function ClienteDetalhe() {
-  const { id } = useParams();
-  const [aba, setAba] = useState('dados');
+  const { id, aba = 'dados' } = useParams();
+  const navegar = useNavigate();
+  const setAba = (nova) => navegar(`/admin/clientes/${id}${nova === 'dados' ? '' : `/${nova}`}`, { replace: true });
   const { dados, erro, carregando, recarregar, setDados } = useApi(`clientes/${id}`);
 
   if (erro && !dados) return <div className="pagina"><VoltarClientes /><ErroCarga erro={erro} aoTentar={recarregar} /></div>;
@@ -34,31 +36,20 @@ export default function ClienteDetalhe() {
         </div>
       </header>
 
-      <nav className="atalhos" aria-label="Áreas deste cliente">
-        {[
-          { para: 'cronogramas', icone: CalendarDays, rotulo: 'Cronograma' },
-          { para: 'estrategias', icone: Compass, rotulo: 'Estratégias' },
-          { para: 'conteudos', icone: Clapperboard, rotulo: 'Conteúdo mensal' },
-          { para: 'roteiros', icone: ScrollText, rotulo: 'Roteiros' },
-          { para: 'metricas', icone: ChartColumn, rotulo: 'Métricas' },
-        ].map((a) => (
-          <Link key={a.para} to={`/admin/${a.para}?cliente=${cliente.id}`} className="atalho">
-            <a.icone size={18} aria-hidden="true" />
-            <span>{a.rotulo}</span>
-          </Link>
-        ))}
-      </nav>
-
       <Abas
         rotulo="Seções do cliente"
         ativa={aba}
         aoTrocar={setAba}
         abas={[
-          { id: 'dados', rotulo: 'Dados e marca' },
+          { id: 'dados', rotulo: 'Visão geral' },
           { id: 'acesso', rotulo: 'Acesso' },
+          ...MODULOS_DO_CLIENTE.map((m) => ({ id: m.id, rotulo: m.rotulo })),
           { id: 'historico', rotulo: 'Histórico' },
         ]}
       />
+      {MODULOS_DO_CLIENTE.filter((m) => m.id === aba).map((m) => (
+        <m.Componente key={m.id} cliente={cliente} />
+      ))}
       {aba === 'dados' && <AbaDados cliente={cliente} aoSalvar={(c) => setDados((d) => ({ ...d, cliente: { ...d.cliente, ...c } }))} recarregar={recarregar} />}
       {aba === 'acesso' && <AbaAcesso cliente={cliente} acesso={acesso} recarregar={recarregar} />}
       {aba === 'historico' && <AbaHistorico id={cliente.id} />}

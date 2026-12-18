@@ -12,6 +12,8 @@ import TrocarSenha from './telas/TrocarSenha.jsx';
 import VerificarMfa from './telas/VerificarMfa.jsx';
 import Clientes from './telas/admin/Clientes.jsx';
 import ClienteDetalhe from './telas/admin/ClienteDetalhe.jsx';
+import { CronogramasAdmin, EstrategiasAdmin } from './telas/admin/Paginas.jsx';
+import { CronogramaCliente, EstrategiasCliente } from './telas/cliente/Paginas.jsx';
 
 const ContextoSessao = createContext(null);
 export const useSessao = () => useContext(ContextoSessao);
@@ -101,11 +103,15 @@ export default function App() {
         <Route path="/admin" element={<Area papel="admin" />}>
           <Route index element={<Inicio />} />
           <Route path="clientes" element={<Clientes />} />
-          <Route path="clientes/:id" element={<ClienteDetalhe />} />
+          <Route path="clientes/:id/:aba?" element={<ClienteDetalhe />} />
+          <Route path="cronogramas" element={<CronogramasAdmin />} />
+          <Route path="estrategias" element={<EstrategiasAdmin />} />
           <Route path="configuracoes" element={<MinhaConta />} />
         </Route>
         <Route path="/cliente" element={<Area papel="cliente" />}>
           <Route index element={<Inicio />} />
+          <Route path="cronograma" element={<CronogramaCliente />} />
+          <Route path="estrategias" element={<EstrategiasCliente />} />
           <Route path="conta" element={<MinhaConta />} />
         </Route>
         <Route path="*" element={<Navigate to={rotaDoPasso(sessao)} replace />} />

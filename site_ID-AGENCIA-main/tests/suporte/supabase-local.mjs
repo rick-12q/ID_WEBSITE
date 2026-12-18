@@ -11,6 +11,13 @@ import http from 'node:http';
 import { randomBytes, randomUUID } from 'node:crypto';
 import pg from 'pg';
 
+// Mesmo formato de saída do PostgREST (to_json): datas como texto, bigint/numeric como número.
+pg.types.setTypeParser(1082, (t) => t);
+pg.types.setTypeParser(1114, (t) => t.replace(' ', 'T'));
+pg.types.setTypeParser(1184, (t) => t.replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00'));
+pg.types.setTypeParser(20, (t) => Number(t));
+pg.types.setTypeParser(1700, (t) => Number(t));
+
 export const CHAVES = { publicavel: 'sb_publishable_local', secreta: 'sb_secret_local' };
 export const CODIGO_TOTP_VALIDO = '123456';
 

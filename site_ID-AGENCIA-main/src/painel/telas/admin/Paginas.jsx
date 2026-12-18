@@ -1,0 +1,20 @@
+// Páginas da equipe por módulo. Cada uma reaproveita o módulo usado na ficha do cliente.
+import Cronograma from '../../modulos/Cronograma.jsx';
+import Estrategias, { PromptsEModelos } from '../../modulos/Estrategias.jsx';
+import PorCliente from './PorCliente.jsx';
+
+export function CronogramasAdmin() {
+  return (
+    <PorCliente titulo="*Cronogramas*." texto="Gravações, reuniões, entregas e publicações de cada cliente.">
+      {(c) => <Cronograma key={c.id} clienteId={c.id} admin />}
+    </PorCliente>
+  );
+}
+
+export function EstrategiasAdmin() {
+  return (
+    <PorCliente titulo="*Estratégias*." texto="Brandbook e Diagnóstico ID de cada cliente, com prompts prontos para a IA." extra={<PromptsEModelos />}>
+      {(c) => <Estrategias key={c.id} clienteId={c.id} cliente={c} admin />}
+    </PorCliente>
+  );
+}

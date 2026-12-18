@@ -25,8 +25,8 @@ const MENUS = {
   admin: [
     { rotulo: 'Dashboard', icone: LayoutDashboard, para: '/admin', fim: true },
     { rotulo: 'Clientes', icone: Users, para: '/admin/clientes' },
-    { rotulo: 'Cronogramas', icone: CalendarDays, fase: 3 },
-    { rotulo: 'Estratégias', icone: Compass, fase: 3 },
+    { rotulo: 'Cronogramas', icone: CalendarDays, para: '/admin/cronogramas' },
+    { rotulo: 'Estratégias', icone: Compass, para: '/admin/estrategias' },
     { rotulo: 'Métricas', icone: ChartColumn, fase: 5 },
     { rotulo: 'Aprovação de vídeos', icone: Clapperboard, fase: 4 },
     { rotulo: 'Aprovação de roteiros', icone: ScrollText, fase: 4 },
@@ -35,8 +35,8 @@ const MENUS = {
   ],
   cliente: [
     { rotulo: 'Dashboard', icone: LayoutDashboard, para: '/cliente', fim: true },
-    { rotulo: 'Cronograma', icone: CalendarDays, fase: 3 },
-    { rotulo: 'Estratégias', icone: Compass, fase: 3 },
+    { rotulo: 'Cronograma', icone: CalendarDays, para: '/cliente/cronograma' },
+    { rotulo: 'Estratégias', icone: Compass, para: '/cliente/estrategias' },
     { rotulo: 'Métricas', icone: ChartColumn, fase: 5 },
     { rotulo: 'Conteúdo mensal', icone: LayoutGrid, fase: 4 },
     { rotulo: 'Aprovação de roteiros', icone: ScrollText, fase: 4 },
