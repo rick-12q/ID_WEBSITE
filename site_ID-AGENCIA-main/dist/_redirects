@@ -1,0 +1,2 @@
+# Painel: qualquer rota interna abre o mesmo index (SPA). O site público não é afetado.
+/painel/*  /painel/  200

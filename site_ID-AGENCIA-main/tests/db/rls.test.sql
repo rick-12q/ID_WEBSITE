@@ -82,7 +82,7 @@ select is((select count(*) from public.roteiros where id = 'b3000000-0000-0000-0
 select is((select count(*) from public.roteiro_notas_internas), 0::bigint, 'A não lê notas internas');
 select is((select count(*) from public.estrategias), 1::bigint, 'A vê a própria estratégia publicada');
 select is((select count(*) from public.perfis), 1::bigint, 'A lê só o próprio perfil');
-select is((select count(*) from public.notificacoes), 1::bigint, 'A vê só as próprias notificações');
+select is((select count(*) from public.notificacoes where destinatario_id <> auth.uid()), 0::bigint, 'A vê só as próprias notificações');
 select is((select count(*) from public.uso_cloudflare), 0::bigint, 'A não lê consumo do Cloudflare');
 
 -- Escrita

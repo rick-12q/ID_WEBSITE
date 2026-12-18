@@ -12,12 +12,36 @@ export class ErroApi extends Error {
   }
 }
 
-export async function api(caminho, { metodo = 'GET', corpo } = {}) {
+// MFA sob demanda: quando uma operação administrativa responde "mfa_necessario",
+// o painel pede o código (modal) e repete a operação uma única vez.
+let confirmadorMfa = null;
+let confirmacaoEmAndamento = null;
+export function definirConfirmadorMfa(fn) {
+  confirmadorMfa = fn;
+}
+
+async function pedirMfa(fator) {
+  if (!confirmadorMfa) return false;
+  // Várias chamadas ao mesmo tempo compartilham um único pedido de código.
+  if (!confirmacaoEmAndamento) {
+    confirmacaoEmAndamento = Promise.resolve(confirmadorMfa(fator)).finally(() => {
+      confirmacaoEmAndamento = null;
+    });
+  }
+  return confirmacaoEmAndamento;
+}
+
+async function chamar(caminho, { metodo = 'GET', corpo, arquivo }) {
   const opcoes = { method: metodo, credentials: 'same-origin', headers: {} };
   if (metodo !== 'GET') {
-    opcoes.headers['content-type'] = 'application/json';
     if (csrf) opcoes.headers['x-csrf-token'] = csrf;
-    opcoes.body = JSON.stringify(corpo ?? {});
+    if (arquivo) {
+      opcoes.headers['content-type'] = arquivo.type || 'application/octet-stream';
+      opcoes.body = arquivo;
+    } else {
+      opcoes.headers['content-type'] = 'application/json';
+      opcoes.body = JSON.stringify(corpo ?? {});
+    }
   }
   let r;
   try {
@@ -34,6 +58,26 @@ export async function api(caminho, { metodo = 'GET', corpo } = {}) {
   if (dados?.csrf) csrf = dados.csrf;
   if (!r.ok) throw new ErroApi(r.status, dados);
   return dados;
+}
+
+export async function api(caminho, opcoes = {}) {
+  try {
+    return await chamar(caminho, opcoes);
+  } catch (falha) {
+    if (falha.codigo === 'mfa_necessario' && !opcoes.semRepetir) {
+      const confirmou = await pedirMfa(falha.dados.fator);
+      if (confirmou) return chamar(caminho, opcoes);
+    }
+    throw falha;
+  }
+}
+
+// Monta query string sem valores vazios.
+export function qs(parametros) {
+  const u = new URLSearchParams();
+  for (const [k, v] of Object.entries(parametros || {})) if (v !== undefined && v !== null && v !== '') u.set(k, v);
+  const t = u.toString();
+  return t ? `?${t}` : '';
 }
 
 export function esquecerCsrf() {

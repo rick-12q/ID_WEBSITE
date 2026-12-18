@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useSessao } from '../App.jsx';
 import { api } from '../api.js';
 import { Aviso, Botao, Campo } from '../ui.jsx';
@@ -58,6 +58,7 @@ export default function Entrar() {
         <Aviso>{erro}</Aviso>
         <Botao type="submit" carregando={enviando} icone={ArrowRight} className="largo">Entrar</Botao>
       </form>
+      <p className="aviso-privacidade">Usamos só um cookie essencial de sessão, sem rastreadores. <Link to="/politica-de-privacidade">Política de privacidade</Link>.</p>
       <p className="acesso-ajuda">Esqueceu a senha? Fale com a equipe da ID: a gente gera uma senha temporária para você.</p>
     </Moldura>
   );

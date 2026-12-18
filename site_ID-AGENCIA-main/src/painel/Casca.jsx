@@ -10,6 +10,7 @@ import {
   Menu,
   ScrollText,
   Settings,
+  ShieldCheck,
   UserRound,
   Users,
   X,
@@ -18,29 +19,34 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Monogram } from '../components/Logo.jsx';
 import { useSessao } from './App.jsx';
+import { Sino } from './telas/Notificacoes.jsx';
 
 // Itens ainda não construídos aparecem desativados e com a fase em que chegam:
 // nada no menu finge funcionar.
 const MENUS = {
   admin: [
     { rotulo: 'Dashboard', icone: LayoutDashboard, para: '/admin', fim: true },
-    { rotulo: 'Clientes', icone: Users, fase: 2 },
-    { rotulo: 'Cronogramas', icone: CalendarDays, fase: 3 },
-    { rotulo: 'Estratégias', icone: Compass, fase: 3 },
-    { rotulo: 'Métricas', icone: ChartColumn, fase: 5 },
-    { rotulo: 'Aprovação de vídeos', icone: Clapperboard, fase: 4 },
-    { rotulo: 'Aprovação de roteiros', icone: ScrollText, fase: 4 },
-    { rotulo: 'Notificações', icone: Bell, fase: 5 },
+    { rotulo: 'Clientes', icone: Users, para: '/admin/clientes' },
+    { rotulo: 'Cronogramas', icone: CalendarDays, para: '/admin/cronogramas' },
+    { rotulo: 'Estratégias', icone: Compass, para: '/admin/estrategias' },
+    { rotulo: 'Conteúdo mensal', icone: LayoutGrid, para: '/admin/conteudos' },
+    { rotulo: 'Roteiros', icone: ScrollText, para: '/admin/roteiros' },
+    { rotulo: 'Métricas', icone: ChartColumn, para: '/admin/metricas' },
+    { rotulo: 'Aprovação de vídeos', icone: Clapperboard, para: '/admin/aprovacoes/videos' },
+    { rotulo: 'Aprovação de roteiros', icone: ScrollText, para: '/admin/aprovacoes/roteiros' },
+    { rotulo: 'Notificações', icone: Bell, para: '/admin/notificacoes' },
+    { rotulo: 'Privacidade (LGPD)', icone: ShieldCheck, para: '/admin/privacidade' },
     { rotulo: 'Configurações', icone: Settings, para: '/admin/configuracoes' },
   ],
   cliente: [
     { rotulo: 'Dashboard', icone: LayoutDashboard, para: '/cliente', fim: true },
-    { rotulo: 'Cronograma', icone: CalendarDays, fase: 3 },
-    { rotulo: 'Estratégias', icone: Compass, fase: 3 },
-    { rotulo: 'Métricas', icone: ChartColumn, fase: 5 },
-    { rotulo: 'Conteúdo mensal', icone: LayoutGrid, fase: 4 },
-    { rotulo: 'Aprovação de roteiros', icone: ScrollText, fase: 4 },
-    { rotulo: 'Notificações', icone: Bell, fase: 5 },
+    { rotulo: 'Cronograma', icone: CalendarDays, para: '/cliente/cronograma' },
+    { rotulo: 'Estratégias', icone: Compass, para: '/cliente/estrategias' },
+    { rotulo: 'Métricas', icone: ChartColumn, para: '/cliente/metricas' },
+    { rotulo: 'Conteúdo mensal', icone: LayoutGrid, para: '/cliente/conteudo' },
+    { rotulo: 'Aprovação de roteiros', icone: ScrollText, para: '/cliente/roteiros' },
+    { rotulo: 'Notificações', icone: Bell, para: '/cliente/notificacoes' },
+    { rotulo: 'Privacidade', icone: ShieldCheck, para: '/cliente/privacidade' },
     { rotulo: 'Minha conta', icone: UserRound, para: '/cliente/conta' },
   ],
 };
@@ -107,7 +113,9 @@ export default function Casca({ papel }) {
             <Menu size={22} />
           </button>
           <Monogram height={28} />
+          <Sino papel={papel} />
         </header>
+        <div className="sino-desktop"><Sino papel={papel} /></div>
         <main id="conteudo-painel" className="conteudo" tabIndex={-1}>
           <Outlet />
         </main>

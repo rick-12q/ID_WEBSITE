@@ -4,6 +4,8 @@ import { COOKIE_SESSAO } from '../../servidor/http.js';
 import { portao } from '../../servidor/middleware.js';
 import * as rotas from '../../servidor/rotas.js';
 import { problemaNaSenha } from '../../servidor/senha.js';
+import { exigirAdmin } from '../../servidor/autorizacao.js';
+import { despachar } from '../../servidor/roteador.js';
 import { criarSupabaseFalso, ENV } from './supabase-falso.js';
 
 const ORIGEM = 'https://painel-id.pages.dev';
@@ -28,7 +30,7 @@ afterEach(() => {
 });
 
 // Simula o Cloudflare Pages: middleware + rota, com o mesmo objeto context.
-async function chamar(metodo, caminho, { corpo, cookie, csrf, cabecalhos = {}, env = ENV } = {}) {
+async function chamar(metodo, caminho, { corpo, cookie, csrf, cabecalhos = {}, env = ENV, rota: rotaExtra } = {}) {
   const h = new Headers({ 'cf-connecting-ip': '203.0.113.7', ...cabecalhos });
   if (metodo === 'POST') {
     if (!('origin' in cabecalhos)) h.set('origin', ORIGEM);
@@ -43,7 +45,7 @@ async function chamar(metodo, caminho, { corpo, cookie, csrf, cabecalhos = {}, e
     headers: h,
     body: metodo === 'POST' ? (typeof corpo === 'string' ? corpo : JSON.stringify(corpo ?? {})) : undefined,
   });
-  const rota = ROTAS[`${metodo} ${caminho}`] || rotas.naoEncontrado;
+  const rota = rotaExtra || ROTAS[`${metodo} ${caminho}`] || despachar;
   const context = { request, env, data: {}, next: async () => rota(context) };
   const r = await portao(context);
   const texto = await r.text();
@@ -252,12 +254,33 @@ describe('login e espera progressiva', () => {
   });
 });
 
-describe('MFA das administradoras', () => {
-  it('admin sem autenticador precisa cadastrar; sem MFA não chega ao painel', async () => {
+describe('MFA sob demanda das administradoras', () => {
+  // Rota de teste protegida por exigirAdmin (as rotas reais de admin usam a mesma função).
+  const rotaAdmin = async (context) => {
+    const { resposta } = await exigirAdmin(context);
+    return resposta || new Response(JSON.stringify({ ok: true }), { status: 200 });
+  };
+
+  it('admin entra sem MFA (aal1) e chega ao painel', async () => {
     const r = await entrar('admin@teste.local', 'senha-admin-forte');
-    expect(r.corpo.proximo).toBe('cadastrar_mfa');
+    expect(r.status).toBe(200);
+    expect(r.corpo.proximo).toBe('pronto');
+    expect(r.corpo.aal).toBe('aal1');
   });
-  it('cadastro + código certo eleva a sessão para aal2', async () => {
+  it('operação administrativa em aal1 pede o cadastro do autenticador', async () => {
+    const r = await entrar('admin@teste.local', 'senha-admin-forte');
+    const s = await chamar('GET', '/api/admin-teste', { cookie: r.cookie, rota: rotaAdmin });
+    expect(s.status).toBe(403);
+    expect(s.corpo.erro).toBe('mfa_necessario');
+    expect(s.corpo.fator).toBe('cadastrar');
+  });
+  it('com fator já cadastrado, pede só a verificação', async () => {
+    sb.estado.usuarios['admin@teste.local'].fatores.push({ id: 'f-ok', factor_type: 'totp', status: 'verified' });
+    const r = await entrar('admin@teste.local', 'senha-admin-forte');
+    const s = await chamar('GET', '/api/admin-teste', { cookie: r.cookie, rota: rotaAdmin });
+    expect(s.corpo.fator).toBe('verificar');
+  });
+  it('cadastro + código certo eleva a sessão para aal2 e libera a operação', async () => {
     const r = await entrar('admin@teste.local', 'senha-admin-forte');
     const cad = await chamar('POST', '/api/mfa/cadastrar', { cookie: r.cookie, csrf: r.corpo.csrf });
     expect(cad.status).toBe(200);
@@ -269,15 +292,32 @@ describe('MFA das administradoras', () => {
 
     const certo = await chamar('POST', '/api/mfa/verificar', { cookie: r.cookie, csrf: r.corpo.csrf, corpo: { codigo: '123 456', fator_id: cad.corpo.fator_id } });
     expect(certo.status).toBe(200);
-    expect(certo.corpo.proximo).toBe('pronto');
+    expect(certo.corpo.aal).toBe('aal2');
     const cookie2 = `${COOKIE_SESSAO}=${valorCookie(certo.setCookie)}`;
     const s = await chamar('GET', '/api/sessao', { cookie: cookie2 });
     expect(s.corpo.aal).toBe('aal2');
+    const op = await chamar('GET', '/api/admin-teste', { cookie: cookie2, rota: rotaAdmin });
+    expect(op.status).toBe(200);
   });
-  it('no login seguinte, admin com autenticador precisa digitar o código', async () => {
+  it('não cadastra um segundo autenticador quando já existe um verificado', async () => {
     sb.estado.usuarios['admin@teste.local'].fatores.push({ id: 'f-ok', factor_type: 'totp', status: 'verified' });
     const r = await entrar('admin@teste.local', 'senha-admin-forte');
-    expect(r.corpo.proximo).toBe('verificar_mfa');
+    const cad = await chamar('POST', '/api/mfa/cadastrar', { cookie: r.cookie, csrf: r.corpo.csrf });
+    expect(cad.status).toBe(409);
+  });
+  it('cliente não cadastra autenticador nem passa por rota de admin', async () => {
+    sb.estado.usuarios['cliente@teste.local'].perfil.precisa_trocar_senha = false;
+    const r = await entrar();
+    const cad = await chamar('POST', '/api/mfa/cadastrar', { cookie: r.cookie, csrf: r.corpo.csrf });
+    expect(cad.status).toBe(403);
+    const s = await chamar('GET', '/api/admin-teste', { cookie: r.cookie, rota: rotaAdmin });
+    expect(s.status).toBe(403);
+    expect(s.corpo.erro).toBe('proibido');
+  });
+  it('cliente com senha temporária não acessa dados (etapa pendente)', async () => {
+    const r = await entrar();
+    const s = await chamar('GET', '/api/admin-teste', { cookie: r.cookie, rota: rotaAdmin });
+    expect(s.corpo.erro).toBe('etapa_pendente');
   });
   it('não aceita fator_id de outra pessoa', async () => {
     const r = await entrar('admin@teste.local', 'senha-admin-forte');
