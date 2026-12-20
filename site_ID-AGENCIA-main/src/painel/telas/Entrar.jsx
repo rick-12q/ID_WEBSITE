@@ -6,7 +6,8 @@ import { api } from '../api.js';
 import { Aviso, Botao, Campo } from '../ui.jsx';
 import Moldura from './Moldura.jsx';
 
-const CHAVE_TURNSTILE = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+// A chave pública vem do servidor quando ele pede a verificação (ou, se houver, da compilação).
+const CHAVE_COMPILADA = import.meta.env.VITE_TURNSTILE_SITE_KEY || '';
 
 export default function Entrar() {
   const { avancar } = useSessao();
@@ -14,8 +15,8 @@ export default function Entrar() {
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
-  const [exigeTurnstile, setExigeTurnstile] = useState(false);
-  const turnstile = useTurnstile(exigeTurnstile);
+  const [chaveTurnstile, setChaveTurnstile] = useState('');
+  const turnstile = useTurnstile(chaveTurnstile);
   const [params] = useSearchParams();
   const senhaTrocada = params.get('senha') === 'trocada';
 
@@ -25,7 +26,7 @@ export default function Entrar() {
       setErro('Preencha e-mail e senha.');
       return;
     }
-    if (exigeTurnstile && !turnstile.token) {
+    if (chaveTurnstile && !turnstile.token) {
       setErro('Confirme que você não é um robô.');
       return;
     }
@@ -36,7 +37,7 @@ export default function Entrar() {
       avancar(s);
     } catch (falha) {
       setErro(falha.message);
-      if (falha.dados?.exige_turnstile) setExigeTurnstile(true);
+      setChaveTurnstile(falha.dados?.exige_turnstile ? falha.dados.chave_turnstile || CHAVE_COMPILADA : '');
       turnstile.reiniciar();
       setSenha('');
     } finally {
@@ -50,9 +51,9 @@ export default function Entrar() {
       <form onSubmit={enviar} noValidate className="form">
         <Campo rotulo="E-mail" tipo="email" autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
         <Campo rotulo="Senha" tipo="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
-        {exigeTurnstile && (
+        {chaveTurnstile && (
           <div className="turnstile">
-            {CHAVE_TURNSTILE ? <div ref={turnstile.ref} /> : <Aviso>Verificação anti-robô não configurada. Fale com a equipe da ID.</Aviso>}
+            <div ref={turnstile.ref} />
           </div>
         )}
         <Aviso>{erro}</Aviso>
@@ -65,18 +66,18 @@ export default function Entrar() {
 }
 
 // Carrega o Turnstile só quando o servidor pede (a partir da 3ª tentativa errada).
-function useTurnstile(ativo) {
+function useTurnstile(chave) {
   const ref = useRef(null);
   const widget = useRef(null);
   const [token, setToken] = useState('');
 
   useEffect(() => {
-    if (!ativo || !CHAVE_TURNSTILE) return;
+    if (!chave) return;
     let cancelado = false;
     carregarScript().then(() => {
       if (cancelado || !ref.current || widget.current != null) return;
       widget.current = window.turnstile.render(ref.current, {
-        sitekey: CHAVE_TURNSTILE,
+        sitekey: chave,
         language: 'pt-br',
         callback: setToken,
         'expired-callback': () => setToken(''),
@@ -86,7 +87,7 @@ function useTurnstile(ativo) {
     return () => {
       cancelado = true;
     };
-  }, [ativo]);
+  }, [chave]);
 
   return {
     ref,

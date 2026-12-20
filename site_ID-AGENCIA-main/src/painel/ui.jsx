@@ -2,6 +2,9 @@ import { CircleAlert, Eye, EyeOff, LoaderCircle, X } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { api } from './api.js';
 
+// Endereço do site institucional (no Cloudflare, o site e o painel moram no mesmo domínio).
+export const URL_SITE = import.meta.env.VITE_SITE_URL || '/';
+
 // Título no padrão da marca: Playfair, um trecho em *itálico verde*.
 export function Titulo({ texto, nivel = 1, className = '' }) {
   const Tag = `h${nivel}`;

@@ -2,6 +2,7 @@
 import { iguaisSeguro } from './cripto.js';
 import { COOKIE_SESSAO, erro, ipDoCliente, origemValida } from './http.js';
 import { obterSessao } from './sessao.js';
+import { rpcServico } from './supabase.js';
 
 const CONFIG_OBRIGATORIA = ['SUPABASE_URL', 'SUPABASE_CHAVE_PUBLICAVEL', 'SUPABASE_CHAVE_SECRETA', 'SESSAO_CHAVE'];
 const SEM_SESSAO = new Set(['/api/login']); // única rota de escrita aceita sem sessão
@@ -15,6 +16,7 @@ export async function portao(context) {
     if (CONFIG_OBRIGATORIA.some((k) => !env[k])) {
       return erro(503, 'configuracao', 'O painel ainda não foi configurado.');
     }
+    contarUso(context);
     if (!METODOS.has(request.method)) return erro(405, 'metodo', 'Método não permitido.');
 
     const ip = ipDoCliente(request);
@@ -42,6 +44,14 @@ export async function portao(context) {
     const ref = [url.pathname.replace(/[0-9a-f-]{36}/g, ':id'), e?.status, e?.codigo].filter(Boolean).join(' · ');
     return erro(500, 'interno', `Algo deu errado. Tente de novo em instantes. (ref: ${ref || e?.name || 'desconhecido'})`);
   }
+}
+
+// Cada chamada a /api/* é uma invocação de Pages Functions — é isso que conta no limite diário
+// do plano Free. O painel soma 1 no banco em segundo plano (sem atrasar a resposta).
+// Arquivos estáticos (site e telas do painel) não passam por aqui e não contam.
+function contarUso(context) {
+  if (typeof context.waitUntil !== 'function') return;
+  context.waitUntil(rpcServico(context.env, 'contar_uso_cloudflare', { p_quantidade: 1 }).catch(() => {}));
 }
 
 // Acrescenta o cookie renovado, a menos que a própria rota já tenha definido o cookie de sessão.

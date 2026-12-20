@@ -1,5 +1,5 @@
 // Peças comuns de vídeos e roteiros: selo de status, player do Drive, aprovação, comentários, versões e notas internas.
-import { CheckCircle2, Clock3, Lock, MessageSquare, Play, Send, Wrench, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock3, Lock, MessageSquare, Send, Wrench, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '../api.js';
 import { AreaTexto, Aviso, Botao, Selo, dataHora } from '../ui.jsx';
@@ -14,32 +14,6 @@ export const STATUS = {
 export function SeloStatus({ status, curto = false }) {
   const s = STATUS[status] || STATUS.pendente;
   return <Selo tom={s.tom} icone={s.icone}>{curto ? s.curto : s.rotulo}</Selo>;
-}
-
-// O vídeo só carrega depois do clique: até lá, nada é pedido ao Google (privacidade e consumo).
-export function PlayerDrive({ fileId, titulo }) {
-  const [ativo, setAtivo] = useState(false);
-  if (!fileId) return <div className="player vazio-player">Vídeo ainda não anexado.</div>;
-  if (!ativo) {
-    return (
-      <button type="button" className="player player-capa" onClick={() => setAtivo(true)}>
-        <Play size={40} aria-hidden="true" />
-        <span>Carregar vídeo do Google Drive</span>
-        <small>Ao carregar, o Google recebe seu endereço IP (conteúdo de terceiro).</small>
-      </button>
-    );
-  }
-  return (
-    <iframe
-      className="player"
-      title={`Vídeo: ${titulo}`}
-      src={`https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview`}
-      allow="autoplay; fullscreen"
-      allowFullScreen
-      referrerPolicy="no-referrer"
-      sandbox="allow-scripts allow-same-origin allow-presentation"
-    />
-  );
 }
 
 export function PainelAvaliacao({ tipo, item, aoMudar }) {

@@ -1,9 +1,10 @@
 // Conteúdo mensal: grade no estilo Instagram, um post por card, vídeo do Google Drive.
-import { Clapperboard, Images, LayoutGrid, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ImagePlus, LayoutGrid, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { api, qs } from '../api.js';
 import { AreaTexto, Aviso, Botao, Campo, Carregando, Confirmar, ErroCarga, Modal, Seletor, Vazio, dataCurta, dataLonga, hojeISO, useApi } from '../ui.jsx';
-import { Comentarios, Historico, NotasInternas, PainelAvaliacao, PlayerDrive, SeloStatus } from './Aprovacao.jsx';
+import { Comentarios, Historico, NotasInternas, PainelAvaliacao, SeloStatus } from './Aprovacao.jsx';
+import { CapaPost, EditorCapa, MidiaDrive } from './Capa.jsx';
 import { NavegadorMes } from './Cronograma.jsx';
 
 const FORMATOS = [
@@ -19,6 +20,7 @@ export default function Conteudo({ clienteId, admin, cliente }) {
   const [mes, setMes] = useState(hojeISO().slice(0, 7));
   const [aberto, setAberto] = useState(null);
   const [editando, setEditando] = useState(null);
+  const [capa, setCapa] = useState(null);
   const { dados, erro, carregando, recarregar } = useApi(`conteudos${qs({ cliente: admin ? clienteId : undefined, mes })}`);
   const itens = dados?.itens || [];
   const contagem = (s) => itens.filter((i) => i.status === s).length;
@@ -41,10 +43,10 @@ export default function Conteudo({ clienteId, admin, cliente }) {
         <Vazio icone={LayoutGrid} titulo="Nenhum post neste mês." texto={admin ? 'Cadastre os posts do mês com o link do vídeo no Drive.' : 'Quando a ID enviar os conteúdos do mês, eles aparecem aqui para você aprovar.'} />
       )}
       <div className="grade-posts">
-        {itens.map((i) => (
-          <button key={i.id} type="button" className={`post st-${i.status}`} onClick={() => setAberto(i.id)}>
+        {itens.map((i, n) => (
+          <button key={i.id} type="button" className={`post st-${i.status}`} style={{ '--n': Math.min(n, 12) }} onClick={() => setAberto(i.id)}>
             <span className="post-capa" aria-hidden="true">
-              {i.formato === 'carrossel' ? <Images size={30} /> : <Clapperboard size={30} />}
+              <CapaPost item={i} />
               <span className="post-formato">{rotuloFormato(i.formato)}</span>
             </span>
             <span className="post-info">
@@ -65,6 +67,18 @@ export default function Conteudo({ clienteId, admin, cliente }) {
             setAberto(null);
             setEditando(item);
           }}
+          aoEditarCapa={(item) => setCapa(item)}
+        />
+      )}
+      {capa && (
+        <EditorCapa
+          item={capa}
+          aoFechar={() => setCapa(null)}
+          aoSalvar={() => {
+            setCapa(null);
+            setAberto(null);
+            recarregar();
+          }}
         />
       )}
       {editando && (
@@ -82,7 +96,7 @@ export default function Conteudo({ clienteId, admin, cliente }) {
   );
 }
 
-function DetalhePost({ id, admin, aoFechar, aoMudar, aoEditar }) {
+function DetalhePost({ id, admin, aoFechar, aoMudar, aoEditar, aoEditarCapa }) {
   const { dados, erro, carregando, recarregar } = useApi(`conteudos/${id}`);
   const mudar = () => {
     recarregar();
@@ -98,9 +112,14 @@ function DetalhePost({ id, admin, aoFechar, aoMudar, aoEditar }) {
           <div className="detalhe-cabeca">
             <SeloStatus status={i.status} />
             <span className="mudo">{rotuloFormato(i.formato)} · versão {i.versao}{i.data_prevista ? ` · publicação em ${dataLonga(i.data_prevista)}` : ''}</span>
-            {admin && <Botao variante="contorno" icone={Pencil} onClick={() => aoEditar(i)}>Editar</Botao>}
+            {admin && (
+              <span className="detalhe-acoes">
+                <Botao variante="contorno" icone={ImagePlus} onClick={() => aoEditarCapa(i)}>Capa</Botao>
+                <Botao variante="contorno" icone={Pencil} onClick={() => aoEditar(i)}>Editar</Botao>
+              </span>
+            )}
           </div>
-          <PlayerDrive fileId={i.drive_file_id} titulo={i.titulo} />
+          <MidiaDrive item={i} />
           {i.legenda && (
             <section>
               <h3 className="bloco-titulo">Legenda</h3>
@@ -125,9 +144,10 @@ function FormPost({ clienteId, item, aoFechar, aoSalvar }) {
     data_prevista: item.data_prevista || '',
     formato: item.formato || 'reels',
     legenda: item.legenda || '',
-    link_drive: item.drive_file_id ? `https://drive.google.com/file/d/${item.drive_file_id}/view` : '',
+    link_drive: item.link_drive || '',
   });
   const [erro, setErro] = useState(null);
+  const [aviso, setAviso] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [excluir, setExcluir] = useState(false);
   const campo = (k) => ({ value: f[k], onChange: (e) => setF({ ...f, [k]: e.target.value }) });
@@ -135,11 +155,15 @@ function FormPost({ clienteId, item, aoFechar, aoSalvar }) {
 
   async function salvar(e) {
     e.preventDefault();
+    if (aviso) return aoSalvar(); // segundo clique depois do aviso do Drive: só fecha
     setErro(null);
     setEnviando(true);
     try {
-      if (novo) await api('conteudos', { metodo: 'POST', corpo: { ...f, cliente_id: clienteId } });
-      else await api(`conteudos/${item.id}`, { metodo: 'POST', corpo: f });
+      const r = novo ? await api('conteudos', { metodo: 'POST', corpo: { ...f, cliente_id: clienteId } }) : await api(`conteudos/${item.id}`, { metodo: 'POST', corpo: f });
+      if (r?.aviso) {
+        setAviso(r.aviso);
+        return;
+      }
       aoSalvar();
     } catch (falha) {
       setErro(falha);
@@ -171,15 +195,16 @@ function FormPost({ clienteId, item, aoFechar, aoSalvar }) {
           <Campo rotulo="Data de publicação" tipo="date" erro={erroDe('data_prevista')} {...campo('data_prevista')} />
           <Seletor rotulo="Formato" opcoes={FORMATOS} {...campo('formato')} />
         </div>
-        <Campo rotulo="Link do vídeo no Google Drive" placeholder="https://drive.google.com/file/d/…/view" erro={erroDe('link_drive')} {...campo('link_drive')} />
-        <p className="dica">No Drive: Compartilhar → “Qualquer pessoa com o link” → Leitor.</p>
+        <Campo rotulo="Link no Google Drive" placeholder="https://drive.google.com/file/d/…/view" erro={erroDe('link_drive')} {...campo('link_drive')} />
+        <p className="dica">Vídeo, imagem, pasta (carrossel) ou documento. No Drive: Compartilhar → “Qualquer pessoa com o link” → Leitor.</p>
         <AreaTexto rotulo="Legenda" maxLength={2200} contador erro={erroDe('legenda')} {...campo('legenda')} />
         {erro && !erro.dados?.campo && <Aviso>{erro.message}</Aviso>}
+        {aviso && <Aviso tipo="info">{aviso}</Aviso>}
         <div className="modal-acoes">
           {!novo && <Botao type="button" variante="contorno" icone={Trash2} onClick={() => setExcluir(true)}>Excluir</Botao>}
           <span className="espaco" />
           <Botao type="button" variante="contorno" onClick={aoFechar}>Cancelar</Botao>
-          <Botao type="submit" carregando={enviando}>{novo ? 'Criar' : 'Salvar'}</Botao>
+          <Botao type="submit" carregando={enviando}>{aviso ? 'Entendi' : novo ? 'Criar' : 'Salvar'}</Botao>
         </div>
       </form>
     </Modal>

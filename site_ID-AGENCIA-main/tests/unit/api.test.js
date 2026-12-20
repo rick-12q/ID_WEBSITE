@@ -219,6 +219,7 @@ describe('login e espera progressiva', () => {
     await errar();
     const terceira = await errar();
     expect(terceira.corpo.exige_turnstile).toBe(true);
+    expect(terceira.corpo.chave_turnstile).toBe('0x4AAAAAAAteste');
     const quarta = await errar();
     expect(quarta.status).toBe(403);
     expect(quarta.corpo.erro).toBe('turnstile');
@@ -238,14 +239,21 @@ describe('login e espera progressiva', () => {
     const r = await chamar('POST', '/api/login', { corpo: { email: 'cliente@teste.local', senha: 'senha-temporaria-1', turnstile: 'token-falso-qualquer' } });
     expect(r.status).toBe(403);
   });
-  it('Turnstile sem segredo configurado nunca passa', async () => {
-    for (let i = 0; i < 3; i++) await errar();
-    const r = await chamar('POST', '/api/login', {
-      corpo: { email: 'cliente@teste.local', senha: 'senha-temporaria-1', turnstile: 'token-turnstile-valido' },
-      env: { ...ENV, TURNSTILE_SEGREDO: '' },
+  for (const [nome, faltando] of [['segredo', { TURNSTILE_SEGREDO: '' }], ['chave pública', { TURNSTILE_SITE_KEY: '' }]]) {
+    it(`Turnstile sem ${nome} configurado não trava o login: só vale a espera progressiva`, async () => {
+      const env = { ...ENV, ...faltando };
+      for (let i = 0; i < 3; i++) {
+        const r = await chamar('POST', '/api/login', { corpo: { email: 'cliente@teste.local', senha: 'errada-errada' }, env });
+        expect(r.corpo.exige_turnstile).toBe(false);
+      }
+      const certa = await chamar('POST', '/api/login', { corpo: { email: 'cliente@teste.local', senha: 'senha-temporaria-1' }, env });
+      expect(certa.status).toBe(200);
+      // Um token forjado também não faz diferença: sem configuração, o Turnstile nem é consultado.
+      for (let i = 0; i < 5; i++) await chamar('POST', '/api/login', { corpo: { email: 'cliente@teste.local', senha: 'errada-errada', turnstile: 'x'.repeat(20) }, env });
+      const espera = await chamar('POST', '/api/login', { corpo: { email: 'cliente@teste.local', senha: 'senha-temporaria-1' }, env });
+      expect(espera.status).toBe(429);
     });
-    expect(r.status).toBe(403);
-  });
+  }
   it('o e-mail não é enviado ao banco de tentativas, só o hash', async () => {
     await errar();
     const reg = sb.estado.chamadas.find((c) => c.caminho === '/rest/v1/rpc/registrar_login');

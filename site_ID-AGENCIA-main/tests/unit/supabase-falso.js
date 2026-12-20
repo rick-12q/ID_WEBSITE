@@ -16,6 +16,7 @@ export const ENV = {
   SUPABASE_CHAVE_SECRETA: 'sb_secret_teste',
   SESSAO_CHAVE: Buffer.alloc(32, 7).toString('base64'),
   TURNSTILE_SEGREDO: 'segredo-turnstile',
+  TURNSTILE_SITE_KEY: '0x4AAAAAAAteste',
 };
 
 // `envolver` permite que os testes registrem as chamadas (vi.fn); fora do Vitest, usa a função crua.

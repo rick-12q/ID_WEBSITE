@@ -3,6 +3,7 @@
 import * as rotas from './rotas.js';
 import * as clientes from './rotas/clientes.js';
 import * as operacao from './rotas/operacao.js';
+import * as conteudo from './rotas/conteudo.js';
 import { aprovacoesEquipe, rotasDe } from './rotas/conteudo.js';
 import * as painel from './rotas/painel.js';
 
@@ -76,6 +77,12 @@ for (const [tipo, base] of [['conteudo', '/api/conteudos'], ['roteiro', '/api/ro
   registrar('POST', `${base}/:id/notas`, r.anotar);
 }
 registrar('GET', '/api/aprovacoes', aprovacoesEquipe);
+registrar('GET', '/api/conteudos/:id/capa', conteudo.verCapa);
+registrar('POST', '/api/conteudos/:id/capa', conteudo.enviarCapa);
+registrar('POST', '/api/conteudos/:id/capa/remover', conteudo.removerCapa);
+registrar('GET', '/api/roteiros/:id/arquivo', conteudo.baixarArquivoRoteiro);
+registrar('POST', '/api/roteiros/:id/arquivo', conteudo.enviarArquivoRoteiro);
+registrar('POST', '/api/roteiros/:id/arquivo/remover', conteudo.removerArquivoRoteiro);
 
 // Fase 5 · métricas e notificações
 registrar('GET', '/api/metricas', painel.listarMetricas);

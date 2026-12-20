@@ -200,7 +200,18 @@ def sessao(nav):
         page.wait_for_timeout(400)
     texto = page.locator(".acesso-caixa").inner_text()
     ok("E-mail ou senha incorretos." in texto, "senha errada mostra mensagem genérica")
-    ok("anti-robô" in texto, "após 3 erros, a tela pede a verificação anti-robô")
+    # Sem Turnstile configurado (sem chave pública), ninguém fica preso numa verificação impossível:
+    # a cliente erra 3 vezes e, com a senha certa, entra.
+    ok("anti-robô" not in texto and "robô" not in texto, "sem Turnstile configurado, não pede verificação anti-robô")
+    for _ in range(3):
+        page.get_by_label("E-mail").fill("paula@aurora.test")
+        page.get_by_label("Senha", exact=True).fill("senha-errada-xx")
+        page.get_by_role("button", name="Entrar").click()
+        page.wait_for_timeout(400)
+    page.get_by_label("Senha", exact=True).fill("Senha-Aurora-2026")
+    page.get_by_role("button", name="Entrar").click()
+    expect(page).to_have_url(f"{BASE}/painel/cliente")
+    ok(True, "cliente entra com a senha certa depois de 3 erros")
     ctx.close()
 
 
@@ -211,6 +222,9 @@ try:
     FASES += fases_extras.FASES
 except ImportError:
     pass
+import fase_dezembro  # noqa: E402  ajustes de dez/2026
+
+FASES += fase_dezembro.FASES
 FASES.append(sessao)
 
 with sync_playwright() as p:

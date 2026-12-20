@@ -160,9 +160,11 @@ def fase4a6(nav):
     page.get_by_role("button", name="Novo post").click()
     d = page.locator("dialog.modal[open]")
     d.get_by_label("Título *").fill("Reels de boas-vindas")
-    d.get_by_label("Link do vídeo no Google Drive").fill("https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view")
+    d.get_by_label("Link no Google Drive").fill("https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view")
     d.get_by_label("Legenda").fill("Bem-vindos à Aurora!")
     d.get_by_role("button", name="Criar").click()
+    # Sem acesso ao Google neste teste, o painel avisa sobre a prévia do Drive; o post já foi salvo.
+    d.get_by_role("button", name="Entendi").click()
     expect(page.locator(".post")).to_have_count(1)
     P.foto(page, "30-conteudo-admin")
     page.goto(f"{P.BASE}/painel/admin/metricas")
@@ -215,7 +217,8 @@ FASES.append(fase4a6)
 def site_e_painel(nav):
     for celular in (False, True):
         ctx, page = P.nova_pagina(nav, celular)
-        page.goto(f"{P.BASE}/")
+        # No celular, o botão some no topo da Home (a foto fica livre) e aparece nas outras páginas.
+        page.goto(f"{P.BASE}/sobre/")
         expect(page.locator(".topo-cliente")).to_be_visible()
         P.foto(page, f"40-site-deslogado-{'cel' if celular else 'pc'}")
         ctx.close()
@@ -223,6 +226,9 @@ def site_e_painel(nav):
         if celular:
             page.get_by_role("button", name="Abrir menu").click()
         page.get_by_role("link", name="Voltar para o site").click()
+        if celular:  # no topo da Home do celular o botão fica oculto de propósito; aparece ao rolar
+            page.wait_for_timeout(500)
+            page.mouse.wheel(0, 700)
         expect(page.locator(".topo-cliente.logado .avatar")).to_be_visible()
         P.ok(True, f"site mostra a marca de quem está logado ({'celular' if celular else 'pc'})")
         P.foto(page, f"41-site-logado-{'cel' if celular else 'pc'}")

@@ -1,5 +1,6 @@
 import { Monogram, Wordmark } from '../../components/Logo.jsx';
-import { Titulo } from '../ui.jsx';
+import { ArrowLeft } from 'lucide-react';
+import { Titulo, URL_SITE } from '../ui.jsx';
 
 // Moldura das telas de acesso: coluna da marca + formulário.
 export default function Moldura({ titulo, texto, etapa, children }) {
@@ -14,6 +15,10 @@ export default function Moldura({ titulo, texto, etapa, children }) {
         </p>
       </section>
       <main className="acesso-form">
+        <a className="acesso-voltar" href={URL_SITE}>
+          <ArrowLeft size={18} aria-hidden="true" />
+          <span>Voltar para o site</span>
+        </a>
         <div className="acesso-caixa">
           <div className="acesso-logo"><Wordmark width={168} /></div>
           {etapa && <span className="rotulo">{etapa}</span>}
