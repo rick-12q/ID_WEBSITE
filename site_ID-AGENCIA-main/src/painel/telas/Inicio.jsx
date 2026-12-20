@@ -31,8 +31,11 @@ function InicioAdmin() {
   const primeiroNome = (sessao.nome || '').split(' ')[0];
   const { dados, erro, carregando, recarregar } = useApi('admin/resumo');
   const r = dados?.resumo;
-  const uso = dados?.uso;
-  const pctUso = uso ? Math.round((uso.requisicoes / uso.limite) * 100) : null;
+  // O Cloudflare zera a contagem à meia-noite UTC (21h em Brasília). Registro de outro dia = hoje ainda em zero.
+  const hojeUtc = new Date().toISOString().slice(0, 10);
+  const uso = dados ? (dados.uso?.dia === hojeUtc ? dados.uso : { dia: hojeUtc, requisicoes: 0, limite: dados.uso?.limite || 100000 }) : null;
+  const pctBruto = uso ? (uso.requisicoes / uso.limite) * 100 : 0;
+  const pctUso = pctBruto > 0 && pctBruto < 1 ? Number(pctBruto.toFixed(1)) : Math.round(pctBruto);
 
   return (
     <div className="pagina">
@@ -96,15 +99,13 @@ function InicioAdmin() {
               <Rotulo>Consumo do plano gratuito</Rotulo>
               {uso ? (
                 <>
-                  <h2 className="cartao-titulo">{pctUso}% do limite diário</h2>
+                  <h2 className="cartao-titulo">{pctUso.toLocaleString('pt-BR')}% do limite de hoje</h2>
                   <div className="medidor" role="img" aria-label={`${pctUso}% usado`}>
                     <span style={{ '--pct': `${Math.min(100, pctUso)}%` }} className={pctUso >= 90 ? 'critico' : pctUso >= 75 ? 'alto' : ''} />
                   </div>
-                  <p>{numero(uso.requisicoes)} de {numero(uso.limite)} requisições em {dataCurta(uso.dia)}. Acima de 90%, o painel entra em modo economia.</p>
+                  <p>{numero(uso.requisicoes)} de {numero(uso.limite)} requisições do painel hoje. A contagem zera às 21h (horário de Brasília). Acima de 90%, o painel entra em modo economia.</p>
                 </>
-              ) : (
-                <p>Sem medição ainda. O monitor do Cloudflare registra o consumo a cada hora quando está configurado.</p>
-              )}
+              ) : null}
             </article>
           </section>
         </>

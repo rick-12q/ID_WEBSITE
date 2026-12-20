@@ -31,8 +31,8 @@ async function pedirMfa(fator) {
   return confirmacaoEmAndamento;
 }
 
-async function chamar(caminho, { metodo = 'GET', corpo, arquivo }) {
-  const opcoes = { method: metodo, credentials: 'same-origin', headers: {} };
+async function chamar(caminho, { metodo = 'GET', corpo, arquivo, cabecalhos }) {
+  const opcoes = { method: metodo, credentials: 'same-origin', headers: { ...(cabecalhos || {}) } };
   if (metodo !== 'GET') {
     if (csrf) opcoes.headers['x-csrf-token'] = csrf;
     if (arquivo) {

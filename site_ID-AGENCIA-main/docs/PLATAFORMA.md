@@ -14,6 +14,15 @@ Painel de gestão de clientes da ID, no mesmo projeto do site institucional.
 | 5 | Métricas manuais (gráfico, comparação de períodos, CSV), notificações, lembretes de compromissos | Métricas, notificações (sino), atualizações recentes |
 | 6 | Solicitações LGPD (responder), exportação dos dados de um cliente | Política de privacidade, preferências, solicitações, baixar os próprios dados |
 
+### Ajustes de dez/2026
+- **Login**: botão “Voltar para o site” (computador e celular). O Turnstile só é pedido quando está configurado de ponta a ponta (`TURNSTILE_SITE_KEY` + `TURNSTILE_SEGREDO`, ambos em tempo de execução). Sem ele, vale a espera progressiva — ninguém fica preso numa verificação impossível.
+- **Capas dos posts**: a grade mostra a miniatura do próprio Drive (buscada pela /api, então o navegador do cliente não fala com o Google até apertar o play). A equipe pode trocar a capa como no Instagram: quadro escolhido do vídeo (o vídeo fica no computador, só o quadro sobe) ou imagem enviada, com ajuste do recorte da grade. Bucket privado `capas` (2 MB por imagem).
+- **Links do Drive**: aceita arquivo, pasta (carrossel), Docs/Apresentações/Planilhas e links com `resourcekey`. Post estático mostra a imagem direto. Se o Google não liberar o arquivo, o painel diz como resolver (“Qualquer pessoa com o link → Leitor”) em vez de mostrar “página não encontrada”.
+- **Roteiros**: importar PDF, DOCX, TXT ou MD (o texto é lido no navegador) e guardar o arquivo original (bucket privado `roteiros`, 10 MB). Botão “Baixar PDF” gera o PDF do roteiro na hora.
+- **Métricas**: “Importar arquivo” lê um TXT/HTML/JSON que uma IA gerou a partir dos prints do Instagram (prompt pronto no próprio painel). Os números preenchem o formulário para revisão; nada é salvo sem conferir. Origem gravada como `arquivo_ia`.
+- **Consumo do Cloudflare**: medido pelo próprio painel. Cada chamada a `/api/*` (a única coisa que conta no limite gratuito) soma 1 no banco, em segundo plano. O Worker de monitoramento deixou de ser obrigatório; se publicado, vale o maior dos dois números.
+- Migração: `20261224000100_capas_arquivos_consumo.sql` (aditiva).
+
 ### Sem MFA (decisão de 18/12/2026)
 O MFA foi retirado a pedido da equipe. A migração `20261223000100_sem_mfa.sql` recria `is_admin()` sem exigir `aal2`; a RLS continua igual (admin vê tudo, cliente só o dele). Para reativar no futuro, basta recriar `is_admin()` com `and public.mfa_verificado()` — rotas e telas de MFA ficaram no código, sem uso. A segurança das contas de admin passa a depender só da senha: use senhas longas e únicas.
 
@@ -93,12 +102,11 @@ bash scripts/e2e.sh /tmp/capturas   # salva capturas de tela em /tmp/capturas
 | `SUPABASE_CHAVE_PUBLICAVEL` | variável | chave `sb_publishable_…` |
 | `SUPABASE_CHAVE_SECRETA` | **segredo** | chave `sb_secret_…` (nunca no código, nunca no navegador) |
 | `SESSAO_CHAVE` | **segredo** | 32 bytes aleatórios em base64: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
-| `TURNSTILE_SEGREDO` | **segredo** | chave secreta do widget Turnstile |
+| `TURNSTILE_SEGREDO` | **segredo** (opcional) | chave secreta do widget Turnstile |
+| `TURNSTILE_SITE_KEY` | variável (opcional) | chave pública do widget. Só com as duas o login passa a pedir a verificação a partir da 3ª falha |
 | `ORIGENS_PERMITIDAS` | variável (opcional) | outras origens aceitas, separadas por vírgula |
 
-**Build** (variável de build no Cloudflare Pages): `VITE_TURNSTILE_SITE_KEY` = chave pública do widget Turnstile.
-
-**Worker de monitoramento**: `CF_ACCOUNT_ID`, `SUPABASE_URL` (variáveis); `CF_API_TOKEN` (só permissão *Account Analytics: Read*) e `SUPABASE_CHAVE_SECRETA` (segredos).
+**Worker de monitoramento** (opcional desde dez/2026 — o painel já mede o próprio consumo): `CF_ACCOUNT_ID`, `SUPABASE_URL` (variáveis); `CF_API_TOKEN` (só permissão *Account Analytics: Read*) e `SUPABASE_CHAVE_SECRETA` (segredos).
 
 ## Colocar no ar — passo a passo (cada passo depende da sua aprovação)
 
@@ -110,7 +118,7 @@ bash scripts/e2e.sh /tmp/capturas   # salva capturas de tela em /tmp/capturas
 3. **Authentication → Rate Limits**: ligar *Enable IP address forwarding* (`Sb-Forwarded-For`).
 4. **Settings → API Keys**: criar uma chave publicável e uma secreta do formato novo (`sb_publishable_…` / `sb_secret_…`).
 5. **SQL Editor**: rodar as migrações **em ordem**, uma de cada vez (todas aditivas: não apagam nada):
-   `20261217000100_fundacao.sql` (já rodada) → `20261218000100_fase2_clientes.sql` → `20261219000100_fase3_operacao.sql` → `20261220000100_fase4_conteudo.sql` → `20261221000100_fase5_notificacoes.sql` → `20261222000100_fase6_lgpd.sql` → `20261223000100_sem_mfa.sql`.
+   `20261217000100_fundacao.sql` (já rodada) → `20261218000100_fase2_clientes.sql` → `20261219000100_fase3_operacao.sql` → `20261220000100_fase4_conteudo.sql` → `20261221000100_fase5_notificacoes.sql` → `20261222000100_fase6_lgpd.sql` → `20261223000100_sem_mfa.sql` → `20261224000100_capas_arquivos_consumo.sql`.
    A da Fase 2 cria o bucket privado `logos` (Storage, 1 GB grátis) e as políticas dele.
 6. **Authentication → Users → Add user**: criar as contas da Duda e da Isa (cada uma define a própria senha).
 7. **SQL Editor**: `select public.promover_admin('email-da-duda', 'Duda');` e o mesmo para a Isa.

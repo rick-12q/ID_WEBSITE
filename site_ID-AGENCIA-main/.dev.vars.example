@@ -4,4 +4,6 @@ SUPABASE_CHAVE_PUBLICAVEL=sb_publishable_teste
 SUPABASE_CHAVE_SECRETA=sb_secret_teste
 # Gere a sua: node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 SESSAO_CHAVE=BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
+# Turnstile é opcional: só é pedido no login quando as DUAS chaves existem.
 TURNSTILE_SEGREDO=segredo-turnstile
+# TURNSTILE_SITE_KEY=1x00000000000000000000AA

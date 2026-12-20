@@ -21,6 +21,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Monogram } from '../components/Logo.jsx';
 import { useSessao } from './App.jsx';
 import { Sino } from './telas/Notificacoes.jsx';
+import { URL_SITE } from './ui.jsx';
 
 // Itens ainda não construídos aparecem desativados e com a fase em que chegam:
 // nada no menu finge funcionar.
@@ -80,9 +81,9 @@ export default function Casca({ papel }) {
           </button>
         </div>
         <nav className="lateral-nav">
-          {MENUS[papel].map((item) =>
+          {MENUS[papel].map((item, n) =>
             item.para ? (
-              <NavLink key={item.rotulo} to={item.para} end={item.fim} className="lateral-item">
+              <NavLink key={item.rotulo} to={item.para} end={item.fim} className="lateral-item" style={{ '--i': n }}>
                 <item.icone size={18} aria-hidden="true" />
                 <span>{item.rotulo}</span>
               </NavLink>
@@ -96,7 +97,7 @@ export default function Casca({ papel }) {
           )}
         </nav>
         <div className="lateral-rodape">
-          <a className="lateral-item voltar-site" href={import.meta.env.VITE_SITE_URL || '/'}>
+          <a className="lateral-item voltar-site" href={URL_SITE}>
             <ArrowUpLeft size={18} aria-hidden="true" />
             <span>Voltar para o site</span>
           </a>

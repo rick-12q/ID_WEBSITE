@@ -33,10 +33,12 @@ Variáveis/segredos de execução obrigatórios:
 - `SUPABASE_CHAVE_SECRETA`: chave secreta do Supabase (`sb_secret_...`). Marque como Secret.
 - `SESSAO_CHAVE`: segredo exclusivo de produção, Base64 de 32 bytes. Marque como Secret.
 
-Turnstile (recomendado para a proteção contra tentativas repetidas de login):
+Turnstile (opcional; sem ele o login usa só a espera progressiva):
 
-- `VITE_TURNSTILE_SITE_KEY`: chave pública do widget; configure como variável de **Build**.
-- `TURNSTILE_SEGREDO`: chave secreta do widget; configure como Secret de **Runtime**.
+- `TURNSTILE_SITE_KEY`: chave pública do widget; variável comum de **Runtime** (não precisa recompilar).
+- `TURNSTILE_SEGREDO`: chave secreta do widget; Secret de **Runtime**.
+
+Só com as **duas** cadastradas o login passa a pedir a verificação a partir da 3ª falha. Com uma só (ou nenhuma), o painel não pede verificação nenhuma — ninguém fica travado.
 
 Para gerar uma chave de sessão exclusiva de produção, execute localmente:
 
@@ -48,7 +50,7 @@ Copie o resultado diretamente para o campo `SESSAO_CHAVE` no Cloudflare. Não co
 
 ## Turnstile
 
-Depois do primeiro deploy, copie o domínio `*.pages.dev` criado pela Cloudflare. Crie um widget Turnstile gratuito e autorize esse domínio. Cadastre a Site Key como `VITE_TURNSTILE_SITE_KEY` e o Secret Key como `TURNSTILE_SEGREDO`. Como a Site Key é usada durante a compilação, faça um novo deploy depois de cadastrá-la.
+Depois do primeiro deploy, copie o domínio `*.pages.dev` criado pela Cloudflare. Crie um widget Turnstile gratuito e autorize esse domínio. Cadastre a Site Key como `TURNSTILE_SITE_KEY` e o Secret Key como `TURNSTILE_SEGREDO`.
 
 Não disponibilize o painel a clientes antes de configurar as variáveis, o Turnstile e validar o login/MFA.
 

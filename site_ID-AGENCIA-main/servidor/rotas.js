@@ -1,6 +1,6 @@
 // Rotas da camada /api (Fase 1: autenticação, MFA, troca de senha, sessão, consumo).
 import { cookieApagado, erro, json, lerCorpoJson } from './http.js';
-import { consultarLimite, hashConta, registrarTentativa, turnstileValido } from './limites.js';
+import { consultarLimite, hashConta, registrarTentativa, turnstileConfigurado, turnstileValido } from './limites.js';
 import { problemaNaSenha } from './senha.js';
 import { novaSessao, selarSessao, situacao } from './sessao.js';
 import {
@@ -34,14 +34,20 @@ export async function login({ request, env, data }) {
   const ip = data.ip;
   const conta = await hashConta(email);
   const limite = await consultarLimite(env, conta, ip);
+  // Turnstile só entra em jogo quando está configurado de ponta a ponta (chave pública + segredo).
+  // Sem ele, a proteção é a espera progressiva (que nunca bloqueia de vez) — e ninguém fica preso
+  // numa verificação que não tem como ser feita.
+  const chaveTurnstile = turnstileConfigurado(env) ? env.TURNSTILE_SITE_KEY : null;
+  limite.exigeTurnstile = Boolean(chaveTurnstile) && limite.exigeTurnstile;
+  const extraTurnstile = (exige) => (exige && chaveTurnstile ? { exige_turnstile: true, chave_turnstile: chaveTurnstile } : { exige_turnstile: false });
   if (limite.espera > 0) {
     return erro(429, 'aguarde', `Muitas tentativas. Tente de novo em ${formatarEspera(limite.espera)}.`, {
       espera: limite.espera,
-      exige_turnstile: limite.exigeTurnstile,
+      ...extraTurnstile(limite.exigeTurnstile),
     });
   }
   if (limite.exigeTurnstile && !(await turnstileValido(env, dados.turnstile, ip))) {
-    return erro(403, 'turnstile', 'Confirme que você não é um robô.', { exige_turnstile: true });
+    return erro(403, 'turnstile', 'Confirme que você não é um robô.', extraTurnstile(true));
   }
 
   let tokens;
@@ -54,7 +60,7 @@ export async function login({ request, env, data }) {
     if (falha instanceof ErroSupabase && (falha.status === 400 || falha.status === 401 || falha.status === 403)) {
       await registrarTentativa(env, conta, ip, false);
       const depois = await consultarLimite(env, conta, ip);
-      return erro(401, 'credenciais', CREDENCIAIS, { exige_turnstile: depois.exigeTurnstile });
+      return erro(401, 'credenciais', CREDENCIAIS, extraTurnstile(depois.exigeTurnstile));
     }
     throw falha;
   }

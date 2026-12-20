@@ -18,6 +18,12 @@ export async function registrarTentativa(env, conta, ip, sucesso) {
   await rpcServico(env, 'registrar_login', { p_conta: conta, p_ip: ip || 'desconhecido', p_sucesso: sucesso });
 }
 
+// O widget só funciona com as duas chaves: a pública (vai para o navegador) e o segredo.
+// TURNSTILE_SITE_KEY é lida em tempo de execução: basta cadastrar no Cloudflare, sem recompilar.
+export function turnstileConfigurado(env) {
+  return Boolean(env.TURNSTILE_SEGREDO && env.TURNSTILE_SITE_KEY);
+}
+
 // Valida o token do Turnstile no servidor. Sem segredo configurado, recusa
 // (exceto em desenvolvimento local explícito, onde se usam as chaves de teste do Cloudflare).
 export async function turnstileValido(env, token, ip) {

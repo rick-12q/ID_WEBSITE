@@ -20,9 +20,11 @@ export const salvarMetricas = rotaAdmin(async ({ env, token, corpo }) => {
   const dados = {};
   for (const k of INDICADORES) dados[k] = v.inteiro(k, corpo[k], { min: 0, max: 2_000_000_000, rotulo: k });
   if (INDICADORES.every((k) => dados[k] === null)) return erro(400, 'validacao', 'Preencha pelo menos um indicador.');
+  // Números vindos de um arquivo gerado por IA (revisados pela equipe antes de salvar) ficam marcados.
+  dados.origem = corpo.origem === 'arquivo_ia' ? 'arquivo_ia' : 'manual';
   const filtro = `cliente_id=${eq(cliente_id)}&mes=eq.${mes}`;
   let r = await gravar(env, token, `metricas?${filtro}&select=id,mes`, 'PATCH', dados);
-  if (!r?.length) r = await gravar(env, token, 'metricas?select=id,mes', 'POST', { ...dados, cliente_id, mes, origem: 'manual' });
+  if (!r?.length) r = await gravar(env, token, 'metricas?select=id,mes', 'POST', { ...dados, cliente_id, mes });
   return json(200, { metrica: r[0] });
 });
 

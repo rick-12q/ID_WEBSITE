@@ -1,6 +1,8 @@
 // Métricas do Instagram: entrada manual mensal pela equipe (nada inventado), gráfico, comparação e CSV.
-import { ChartColumn, Download, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChartColumn, Check, Copy, Download, FileUp, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { lerTexto } from '../arquivos.js';
+import { PROMPT_METRICAS, lerMetricas } from '../metricasArquivo.js';
 import { api, qs } from '../api.js';
 import { Aviso, Botao, Campo, Carregando, Confirmar, ErroCarga, Modal, Seletor, Vazio, hojeISO, nomeDoMes, numero, useApi } from '../ui.jsx';
 
@@ -28,6 +30,7 @@ export default function Metricas({ clienteId, admin }) {
   const [indicador, setIndicador] = useState('seguidores');
   const [editando, setEditando] = useState(null);
   const [excluir, setExcluir] = useState(null);
+  const [importando, setImportando] = useState(false);
   const lista = dados?.metricas || [];
   const meses = lista.map((m) => m.mes);
   const [a, setA] = useState('');
@@ -52,9 +55,10 @@ export default function Metricas({ clienteId, admin }) {
   return (
     <div className="modulo">
       <div className="barra-modulo">
-        <p className="mudo">Dados informados manualmente pela equipe ID, mês a mês, a partir do Instagram.</p>
+        <p className="mudo">Números do Instagram lançados pela equipe ID, mês a mês, e conferidos antes de publicar.</p>
         <div className="linha-botoes">
           {lista.length > 0 && <Botao variante="contorno" icone={Download} onClick={exportarCsv}>CSV</Botao>}
+          {admin && <Botao variante="contorno" icone={FileUp} onClick={() => setImportando(true)}>Importar arquivo</Botao>}
           {admin && <Botao icone={Plus} onClick={() => setEditando({ mes: hojeISO().slice(0, 7) })}>Lançar mês</Botao>}
         </div>
       </div>
@@ -127,6 +131,16 @@ export default function Metricas({ clienteId, admin }) {
           </section>
         </>
       )}
+      {importando && (
+        <ImportarMetricas
+          aoFechar={() => setImportando(false)}
+          aoLer={({ mes, valores, nome }) => {
+            setImportando(false);
+            const existente = lista.find((m) => m.mes.slice(0, 7) === mes) || {};
+            setEditando({ ...existente, ...valores, mes: mes || hojeISO().slice(0, 7), importado: { nome, campos: Object.keys(valores), semMes: !mes } });
+          }}
+        />
+      )}
       {editando && <FormMetricas clienteId={clienteId} registro={editando} aoFechar={() => setEditando(null)} aoSalvar={() => { setEditando(null); recarregar(); }} />}
       {excluir && (
         <Confirmar titulo="Excluir *mês*?" texto={`Os números de ${nomeDoMes(excluir.mes)} serão removidos.`} rotuloConfirmar="Excluir" perigo
@@ -170,7 +184,59 @@ function Grafico({ lista, indicador }) {
   );
 }
 
+// Arquivo TXT/HTML/JSON que uma IA gerou a partir dos prints do Instagram → números no formulário.
+function ImportarMetricas({ aoFechar, aoLer }) {
+  const [erro, setErro] = useState('');
+  const [lendo, setLendo] = useState(false);
+  const [copiado, setCopiado] = useState(false);
+  const [arrastando, setArrastando] = useState(false);
+  async function usar(arquivo) {
+    if (!arquivo) return;
+    setErro('');
+    if (arquivo.size > 2 * 1024 * 1024) return setErro('O arquivo pode ter no máximo 2 MB.');
+    if (!/\.(txt|html?|md|json|csv)$/i.test(arquivo.name)) return setErro('Use um arquivo .txt, .html, .md ou .json.');
+    setLendo(true);
+    try {
+      const r = lerMetricas(await lerTexto(arquivo));
+      if (!r.encontrados.length) throw new Error('Não encontrei nenhum indicador neste arquivo. Gere de novo com o prompt abaixo.');
+      aoLer({ ...r, nome: arquivo.name });
+    } catch (f) {
+      setErro(f.message);
+    } finally {
+      setLendo(false);
+    }
+  }
+  async function copiar() {
+    await navigator.clipboard?.writeText(PROMPT_METRICAS).catch(() => {});
+    setCopiado(true);
+    setTimeout(() => setCopiado(false), 1800);
+  }
+  return (
+    <Modal titulo="Importar *métricas*." texto="Mande os prints do Instagram para uma IA com o prompt abaixo, salve a resposta como .txt ou .html e envie aqui. Os números entram no formulário para você conferir antes de salvar." aoFechar={aoFechar} largo>
+      <div className="form">
+        <label
+          className={`zona-arquivo grande ${arrastando ? 'arrastando' : ''} ${lendo ? 'lendo' : ''}`}
+          onDragOver={(e) => { e.preventDefault(); setArrastando(true); }}
+          onDragLeave={() => setArrastando(false)}
+          onDrop={(e) => { e.preventDefault(); setArrastando(false); usar(e.dataTransfer.files?.[0]); }}
+        >
+          <input type="file" accept=".txt,.html,.htm,.md,.json,.csv,text/plain,text/html" onChange={(e) => { usar(e.target.files?.[0]); e.target.value = ''; }} />
+          <FileUp size={22} aria-hidden="true" />
+          <span><b>{lendo ? 'Lendo…' : 'Escolha ou arraste o arquivo'}</b><small>TXT, HTML, MD ou JSON gerado pela IA.</small></span>
+        </label>
+        <Aviso>{erro}</Aviso>
+        <details className="prompt-ia">
+          <summary><Sparkles size={16} aria-hidden="true" /> Prompt para a IA</summary>
+          <pre>{PROMPT_METRICAS}</pre>
+          <Botao type="button" variante="contorno" icone={copiado ? Check : Copy} onClick={copiar}>{copiado ? 'Copiado' : 'Copiar prompt'}</Botao>
+        </details>
+      </div>
+    </Modal>
+  );
+}
+
 function FormMetricas({ clienteId, registro, aoFechar, aoSalvar }) {
+  const importado = registro.importado;
   const [f, setF] = useState(() => {
     const base = { mes: registro.mes };
     for (const i of INDICADORES) base[i.id] = registro[i.id] ?? '';
@@ -183,7 +249,7 @@ function FormMetricas({ clienteId, registro, aoFechar, aoSalvar }) {
     setErro(null);
     setEnviando(true);
     try {
-      const corpo = { cliente_id: clienteId, mes: f.mes };
+      const corpo = { cliente_id: clienteId, mes: f.mes, origem: importado ? 'arquivo_ia' : 'manual' };
       for (const i of INDICADORES) corpo[i.id] = f[i.id] === '' ? null : Number(String(f[i.id]).replace(/\D/g, ''));
       await api('metricas', { metodo: 'POST', corpo });
       aoSalvar();
@@ -196,10 +262,16 @@ function FormMetricas({ clienteId, registro, aoFechar, aoSalvar }) {
   return (
     <Modal titulo="Métricas do *mês*." texto="Use os números do painel profissional do Instagram. Deixe em branco o que não tiver." aoFechar={aoFechar} largo>
       <form className="form" onSubmit={salvar} noValidate>
+        {importado && (
+          <Aviso tipo="info">
+            {importado.campos.length} de {INDICADORES.length} indicadores vieram de “{importado.nome}”. Confira os campos marcados antes de salvar.
+            {importado.semMes ? ' O arquivo não dizia o mês: confirme abaixo.' : ''}
+          </Aviso>
+        )}
         <Campo rotulo="Mês *" tipo="month" value={f.mes} onChange={(e) => setF({ ...f, mes: e.target.value })} />
         <div className="form-grade">
           {INDICADORES.map((i) => (
-            <Campo key={i.id} rotulo={i.rotulo} inputMode="numeric" value={f[i.id]} onChange={(e) => setF({ ...f, [i.id]: e.target.value.replace(/[^\d.]/g, '') })} erro={erro?.dados?.campo === i.id ? erro.message : undefined} />
+            <Campo key={i.id} className={importado?.campos.includes(i.id) ? 'importado' : undefined} rotulo={i.rotulo} inputMode="numeric" value={f[i.id]} onChange={(e) => setF({ ...f, [i.id]: e.target.value.replace(/[^\d.]/g, '') })} erro={erro?.dados?.campo === i.id ? erro.message : undefined} />
           ))}
         </div>
         {erro && !INDICADORES.some((i) => i.id === erro.dados?.campo) && <Aviso>{erro.message}</Aviso>}
