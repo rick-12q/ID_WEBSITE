@@ -1,6 +1,5 @@
 import pypandoc
 
-readme = r'''# ID Agência Identidade
 
 <p align="center">
   <img src="https://img.shields.io/badge/ID-Agência%20Identidade-18334B?style=for-the-badge">
