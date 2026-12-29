@@ -85,7 +85,7 @@ def fase2(nav):
     # Logo
     page.locator("input[type=file]").set_input_files(files=[{"name": "logo.png", "mimeType": "image/png", "buffer": PNG}])
     expect(page.locator(".logo-envio img")).to_be_visible()
-    page.wait_for_function("document.querySelector('.logo-envio img')?.complete")
+    expect(page.locator('.logo-envio img')).to_have_js_property('complete', True)
     ok(page.evaluate("document.querySelector('.logo-envio img').naturalWidth") > 0, "logo enviada aparece (servida pela /api)")
     page.locator("input[type=file]").set_input_files(files=[{"name": "falsa.png", "mimeType": "image/png", "buffer": b"<svg onload=alert(1)>"}])
     expect(page.get_by_text("Use PNG, JPG ou WebP.")).to_be_visible()
@@ -225,6 +225,9 @@ except ImportError:
 import fase_dezembro  # noqa: E402  ajustes de dez/2026
 
 FASES += fase_dezembro.FASES
+import fase_crm  # noqa: E402  CRM ID
+
+FASES += fase_crm.FASES
 FASES.append(sessao)
 
 with sync_playwright() as p:

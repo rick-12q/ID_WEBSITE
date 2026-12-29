@@ -24,6 +24,7 @@ export const cenas = {
   servicos: { ...claro, x: 700, y: 560, h: 520, ax: 0.2, ay: 0.5, m: { x: 700, y: 560, h: 900, ax: 0.5, ay: 0.4 } },
   jornada: { ...escuro, bg: NOITE, I: AZUL, d: VERDE, x: 630, y: 690, h: 400, ax: 0.66, ay: 0.4, m: { x: 630, y: 690, h: 700, ax: 0.5, ay: 0.34 } },
   cases: { ...claro, x: 800, y: 420, h: 360, ax: 0.34, ay: 0.52, m: { x: 800, y: 420, h: 640, ax: 0.5, ay: 0.3 } },
+  portfolio: { ...claro, x: 520, y: 780, h: 620, ax: 0.82, ay: 0.46, m: { x: 520, y: 780, h: 1100, ax: 0.5, ay: 0.28 } },
   sobre: { ...claro, I: AZUL, d: VERDE, x: 630, y: 690, h: 960, ax: 0.78, ay: 0.52, m: { ...suaves, x: 630, y: 690, h: 1500, ax: 0.5, ay: 0.34 } },
   contato: { ...escuro, bg: AZUL, I: sobre(NOITE, AZUL, 0.45), d: sobre(VERDE, AZUL, 0.5), x: 735, y: 945, h: 420, ax: 0.42, ay: 0.3, m: { x: 720, y: 960, h: 620, ax: 0.7, ay: 0.16 } },
 };

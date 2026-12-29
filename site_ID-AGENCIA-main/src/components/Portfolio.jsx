@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { contato, linkInstagram, portfolio } from '../content.js';
+import { portfolio } from '../content.js';
 import { semMovimento } from '../stage.js';
 import Depoimentos from './Depoimentos.jsx';
-import { Button, externo, Title } from './ui.jsx';
+import Segmentos from './Segmentos.jsx';
+import { Secao, Title } from './ui.jsx';
 
 const imagensCases = Object.fromEntries(
   Object.entries(import.meta.glob('../../Fotos/04-Cases/*.{jpg,jpeg,png,webp,svg}', { eager: true, query: '?url', import: 'default' }))
@@ -36,9 +37,10 @@ function Alcance({ antes, depois }) {
 }
 
 export default function Portfolio() {
-  const { destaque, cases, design } = portfolio;
+  const { destaque, cases } = portfolio;
   const faixa = [...fotosCases, ...fotosCases, ...fotosCases, ...fotosCases];
-  return <div className="tela cases">
+  return <>
+  <div className="tela cases">
     <div className="cases-fotos" aria-hidden="true"><div className="cases-fotos-trilho">
       {faixa.map(([nome, arquivo], i) => <div className="case-foto" key={`${arquivo}-${i}`}>
         {imagensCases[arquivo] ? <img src={imagensCases[arquivo]} alt="" /> : <div className={`case-placeholder case-placeholder-${i % 4}`}><span>{nome}</span></div>}
@@ -47,10 +49,9 @@ export default function Portfolio() {
     <div className="cases-numero"><Title text={portfolio.titulo} className="title-s" /><Alcance {...destaque} /><p className="entra">{destaque.legenda}</p></div>
     <div className="cases-lista entra">
       <ul>{cases.map((c) => <li key={c.cliente}><h2>{c.cliente}</h2><p>{c.segmento}. {c.texto}</p></li>)}</ul>
-      <div className="cases-design"><h2>{design.titulo}</h2><p>{design.itens.join(', ')}.</p>
-        <Button href={linkInstagram} icon="instagram" variant="linha" className="btn-p" {...externo}>Ver trabalhos no @{contato.instagram}</Button>
-      </div>
     </div>
     <Depoimentos />
-  </div>;
+  </div>
+  <Secao><Segmentos /></Secao>
+  </>;
 }

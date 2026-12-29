@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { api, esquecerCsrf, rotaDoPasso } from './api.js';
 import Casca from './Casca.jsx';
@@ -15,6 +15,8 @@ import { CronogramasAdmin, EstrategiasAdmin } from './telas/admin/Paginas.jsx';
 import { ConteudoCliente, CronogramaCliente, EstrategiasCliente, MetricasCliente, RoteirosCliente } from './telas/cliente/Paginas.jsx';
 import { ConteudosAdmin, MetricasAdmin, RoteirosAdmin } from './telas/admin/Paginas.jsx';
 import Aprovacoes from './telas/admin/Aprovacoes.jsx';
+// O CRM só é baixado por quem abre a página (equipe ID)
+const Crm = lazy(() => import('./crm/Crm.jsx'));
 import Notificacoes from './telas/Notificacoes.jsx';
 import { PoliticaPublica, PrivacidadeTitular, SolicitacoesEquipe } from './telas/Privacidade.jsx';
 
@@ -75,6 +77,7 @@ export default function App() {
         <Route path="/senha" element={<Etapa passo="trocar_senha"><TrocarSenha obrigatoria /></Etapa>} />
         <Route path="/admin" element={<Area papel="admin" />}>
           <Route index element={<Inicio />} />
+          <Route path="crm" element={<Suspense fallback={<Carregando texto="Carregando o CRM…" />}><Crm /></Suspense>} />
           <Route path="clientes" element={<Clientes />} />
           <Route path="clientes/:id/:aba?" element={<ClienteDetalhe />} />
           <Route path="cronogramas" element={<CronogramasAdmin />} />

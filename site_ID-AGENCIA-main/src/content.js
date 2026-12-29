@@ -35,12 +35,12 @@ export const publico = {
   titulo: 'Para quem é dono do *próprio* negócio.',
   texto:
     'Para negócios que querem marcar presença nas redes, mas não têm tempo para cuidar de tudo.',
-  segmentosTitulo: 'Escolha o seu *segmento*',
+  segmentosTitulo: 'E aí, com o que você *se identifica?*',
   // "segmento" é a opção que já chega marcada no formulário de contato
   segmentos: [
     { nome: 'Médicos', segmento: 'Saúde' },
     { nome: 'Escolas', segmento: 'Educação' },
-    { nome: 'Escritórios de arquitetura', segmento: 'Arquitetura' },
+    { nome: 'Negócios de arquitetura', segmento: 'Arquitetura' },
     { nome: 'Lojas', segmento: 'Loja' },
     { nome: 'Marcas próprias', segmento: 'Marca própria' },
   ],
@@ -55,6 +55,7 @@ export const servicos = {
     { frase: 'Já tenho equipe de marketing', servico: 'Social Media' },
     { frase: 'Quero gravar por conta própria', servico: 'Consultoria ID' },
     { frase: 'Vou fazer um evento', servico: 'Storymaker' },
+    { frase: 'Preciso de um site', servico: 'Construção de sites' },
   ],
   lista: [
     {
@@ -78,9 +79,38 @@ export const servicos = {
     { nome: 'Videomaker', texto: 'Captação, direção e edição de vídeos para redes sociais e eventos.' },
     { nome: 'Storymaker', texto: 'Cobertura em tempo real de eventos, ações e lançamentos.' },
     { nome: 'Identidade visual', texto: 'Identidades visuais e artes sob medida.' },
+    {
+      nome: 'Construção de sites',
+      texto: 'Sites com a cara da sua marca: rápidos, bonitos no celular e pensados para transformar visita em conversa.',
+    },
   ],
-  notaTitulo: 'E o tráfego *pago?*',
   nota: 'Quando faz sentido para a estratégia, integramos tráfego pago com parceiros especialistas.',
+};
+
+// Resumos da Home (cada bloco leva para a página completa)
+export const inicioServicos = {
+  titulo: 'O que a gente *faz*',
+  texto: 'Do conteúdo do mês ao site da marca. Você escolhe o quanto quer delegar.',
+  botao: 'Ver todos os serviços',
+};
+
+export const inicioJornada = {
+  titulo: 'Como *funciona*',
+  texto: 'Um caminho só, do primeiro contato à evolução da marca. Entender primeiro, comunicar depois.',
+  // Resumo das 8 etapas da Jornada ID em 5 movimentos
+  passos: [
+    { nome: 'Conversa', texto: 'Entender o seu momento e indicar o plano certo.' },
+    { nome: 'Imersão', texto: 'Onboarding e Diagnóstico ID do seu perfil e da sua marca.' },
+    { nome: 'Estratégia', texto: 'Pilares, linha editorial e calendário ligados ao negócio.' },
+    { nome: 'Execução', texto: 'Roteiro, gravação, edição e design. Nada vai ao ar sem o seu ok.' },
+    { nome: 'Evolução', texto: 'Resultados todo mês e próximos passos juntos.' },
+  ],
+  botao: 'Ver a jornada completa',
+};
+
+export const inicioCases = {
+  titulo: 'Cases com *resultado*',
+  botao: 'Ver os cases',
 };
 
 export const jornada = {
@@ -115,10 +145,32 @@ export const portfolio = {
     { cliente: 'Colégio Ápice', segmento: 'Educação', texto: 'Social media, captações e Storymaker.' },
     { cliente: 'Dra. Nathália Haddad', segmento: 'Saúde', texto: 'Videomaker e tráfego.' },
   ],
-  design: {
-    titulo: 'Identidades visuais',
-    itens: ['Klasik', 'Faro', 'De Volta à Essência', 'Proengcivil', 'Clínica Piacitelli'],
+};
+
+// Página Portfólio. As mídias entram sozinhas pela pasta Fotos/05-Portfolio (veja Fotos/LEIA-ME.md).
+export const portfolioPagina = {
+  titulo: 'Portfólio *2026*',
+  texto:
+    'Toda marca tem uma identidade única, mas nem sempre consegue comunicar isso do jeito certo. Aqui está um pouco do que a gente construiu com estratégia, conteúdo e audiovisual.',
+  secoes: {
+    videos: { titulo: 'Vídeos que *conectam*', texto: 'Captação, direção e edição para redes sociais, eventos e ações de marca.' },
+    marcas: { titulo: 'Marcas com *identidade*', texto: 'Identidades visuais completas, do logo à aplicação.' },
+    paletas: { titulo: 'Cores com *intenção*', texto: 'Paletas que sustentam o posicionamento de cada marca.' },
+    paginas: { titulo: 'Design que *posiciona*', texto: 'Posts, stories, apresentações, materiais institucionais e sites.' },
   },
+  // Nome da marca e o arquivo do logo em Fotos/05-Portfolio/logos (sem extensão). Sem arquivo, aparece o nome.
+  marcas: [
+    { nome: 'Klasik', arquivo: 'klasik' },
+    { nome: 'Faro', arquivo: 'faro' },
+    { nome: 'De Volta à Essência', arquivo: 'de-volta-a-essencia' },
+    { nome: 'Proengcivil', arquivo: 'proengcivil' },
+    { nome: 'Clínica Piacitelli', arquivo: 'clinica-piacitelli' },
+  ],
+  // Paletas: nome da marca e as cores em hexadecimal, da principal para a de apoio.
+  paletas: [
+    { marca: 'ID Agência Identidade', cores: ['#18334B', '#566746', '#F7F6F2', '#0F2131', '#2B3524'] },
+  ],
+  instagram: 'Mais trabalhos no Instagram',
 };
 
 export const sobre = {
@@ -141,6 +193,8 @@ export const sobre = {
     },
     {
       letra: 'd',
+      // O botão mostra "D de Duda" (maiúsculo); a letra do logo continua sendo o "d"
+      rotulo: 'D',
       arquivo: 'duda',
       apelido: 'Duda',
       nome: 'Maria Eduarda Guimarães',

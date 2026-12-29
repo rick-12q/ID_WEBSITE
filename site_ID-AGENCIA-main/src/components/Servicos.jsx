@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { linkWhatsApp, servicos } from '../content.js';
 import { cenas, irPara, ponta, semMovimento } from '../stage.js';
-import { Button, externo, Icon, Secao, Title } from './ui.jsx';
+import { Button, externo, Icon, Title } from './ui.jsx';
 
 const lista = servicos.lista.filter((s) => s.visivel !== false);
 const imagensServicos = Object.fromEntries(
@@ -12,6 +12,7 @@ const slides = [
   ['Social Media 360', 'social-media-360'], ['Social Media', 'social-media'],
   ['Consultoria ID', 'consultoria-id'], ['Diagnóstico ID', 'diagnostico-id'],
   ['Videomaker', 'videomaker'], ['Storymaker', 'storymaker'], ['Identidade visual', 'identidade-visual'],
+  ['Construção de sites', 'construcao-de-sites'],
 ];
 
 export default function Servicos() {
@@ -92,10 +93,7 @@ export default function Servicos() {
           })}
         </ul>
       </div>
-      <Secao className="duas">
-        <Title as="h2" text={servicos.notaTitulo} className="title-m" />
-        <p className="corrido entra">{servicos.nota}</p>
-      </Secao>
+      <p className="servicos-nota">{servicos.nota}</p>
     </>
   );
 }

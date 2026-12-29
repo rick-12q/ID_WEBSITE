@@ -12,7 +12,7 @@ export const rotas = [
     nome: 'Serviços',
     resumo: 'O que a gente faz e qual plano escolher',
     titulo: 'Serviços · ID Agência Identidade',
-    descricao: 'Social media, consultoria, diagnóstico, videomaker, storymaker, design e identidade visual em Sorocaba.',
+    descricao: 'Social media, consultoria, diagnóstico, videomaker, storymaker, identidade visual e construção de sites em Sorocaba.',
   },
   {
     path: 'jornada',
@@ -27,6 +27,13 @@ export const rotas = [
     resumo: 'Clientes e resultados',
     titulo: 'Cases · ID Agência Identidade',
     descricao: 'Clientes e resultados da ID, agência de social media e audiovisual de Sorocaba.',
+  },
+  {
+    path: 'portfolio',
+    nome: 'Portfólio',
+    resumo: 'Vídeos, marcas, paletas e páginas',
+    titulo: 'Portfólio · ID Agência Identidade',
+    descricao: 'Portfólio da ID: vídeos, identidades visuais, paletas e design para redes sociais e sites.',
   },
   {
     path: 'sobre',

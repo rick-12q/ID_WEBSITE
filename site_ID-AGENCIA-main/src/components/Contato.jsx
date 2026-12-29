@@ -106,14 +106,14 @@ export default function Contato() {
         </div>
         <div className="canais entra">
           <a className="canal canal-whats" href={linkWhatsApp()} {...externo}>
-            <Icon name="whatsapp" size={34} />
+            <Icon name="whatsapp" size={22} />
             <span>
               <small>WhatsApp</small>
               {contato.whatsappTexto}
             </span>
           </a>
           <a className="canal canal-insta" href={linkInstagram} {...externo}>
-            <Icon name="instagram" size={34} />
+            <Icon name="instagram" size={22} />
             <span>
               <small>Instagram</small>@{contato.instagram}
             </span>

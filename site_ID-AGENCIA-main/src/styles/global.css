@@ -656,3 +656,160 @@ h1, h2, h3, b { font-weight: 400; }
   .passagem { flex: 1 0 100%; }
   .etapa { padding-top: 18vh; }
 }
+
+/* =====================================================================
+   Dez/2026 · Home em resumo (Serviços → Como funciona → Cases), Portfólio,
+   contato mais limpo e Área do cliente alinhada no menu do celular
+   ===================================================================== */
+.resumo-cabeca { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: clamp(24px, 3.4vh, 40px); }
+.resumo-cabeca > p { max-width: 26rem; margin-bottom: 6px; opacity: .78; line-height: 1.5; }
+.resumo-acao { margin-top: clamp(22px, 3vh, 34px); }
+
+/* Serviços: grade de cartões curtos */
+.resumo-servicos-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.resumo-servicos-grade a {
+  position: relative; display: grid; align-content: start; gap: 8px; height: 100%; min-height: 168px;
+  padding: clamp(16px, 1.6vw, 22px); border: 1px solid var(--borda); border-radius: 18px;
+  background: color-mix(in srgb, var(--ink) 4%, var(--bg)); text-decoration: none;
+  transition: transform .45s var(--saida), background-color .3s, border-color .3s, box-shadow .45s;
+}
+.resumo-servicos-grade strong { font-family: var(--titulo); font-size: clamp(1.25rem, 1.6vw, 1.55rem); font-weight: 400; letter-spacing: -.03em; line-height: 1.1; }
+.resumo-servicos-grade small { font-size: .875rem; line-height: 1.45; opacity: .74; }
+.resumo-num { font-size: .75rem; letter-spacing: .14em; color: var(--destaque); }
+.resumo-servicos-grade a:active { transform: scale(.98); }
+@media (hover: hover) and (pointer: fine) {
+  .resumo-servicos-grade a:hover { transform: translateY(-5px); background: var(--papel); border-color: color-mix(in srgb, var(--destaque) 55%, var(--borda)); box-shadow: 0 18px 40px rgb(15 33 49 / .08); }
+}
+.secao:not(.is-espera) .resumo-servicos-grade li { animation: entra .7s var(--saida) calc(.2s + var(--i) * 45ms) backwards; }
+
+/* Como funciona: encadeamento com setas */
+.encadeamento { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); counter-reset: elo; }
+.encadeamento li { position: relative; display: grid; align-content: start; gap: 10px; padding-right: clamp(20px, 3vw, 52px); }
+.elo-marca {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+  border: 1px solid var(--ink); font-family: var(--titulo); font-size: 1.45rem;
+  transition: background-color .3s, color .3s;
+}
+.encadeamento li:last-child .elo-marca { background: var(--ink); color: var(--bg); }
+.encadeamento h3 { font-family: var(--titulo); font-size: clamp(1.35rem, 1.8vw, 1.8rem); letter-spacing: -.03em; line-height: 1.1; }
+.encadeamento p { font-size: .9375rem; line-height: 1.45; opacity: .78; }
+.elo-seta { position: absolute; top: 25px; left: 64px; right: 8px; height: 2px; }
+.elo-seta::before { content: ''; position: absolute; inset: 0 6px 0 0; background: var(--destaque); border-radius: 2px; transform-origin: 0 50%; transform: scaleX(0); }
+.elo-seta::after { content: ''; position: absolute; right: 1px; top: -4px; width: 9px; height: 9px; border-top: 2px solid var(--destaque); border-right: 2px solid var(--destaque); transform: rotate(45deg) translate(-4px, 4px); opacity: 0; }
+.secao:not(.is-espera) .encadeamento li { animation: entra .7s var(--saida) calc(.25s + var(--i) * 110ms) backwards; }
+.secao:not(.is-espera) .elo-seta::before { animation: traco-elo .6s var(--saida) calc(.55s + var(--i) * 110ms) forwards; }
+.secao:not(.is-espera) .elo-seta::after { animation: ponta-elo .35s var(--saida) calc(.95s + var(--i) * 110ms) forwards; }
+@keyframes traco-elo { to { transform: none; } }
+@keyframes ponta-elo { to { opacity: 1; transform: rotate(45deg); } }
+
+/* Cases: número grande + lista curta */
+.resumo-cases { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 110px); align-items: end; }
+.resumo-cases-alcance { display: grid; gap: 10px; margin-top: clamp(16px, 2.4vh, 26px); }
+.resumo-cases-alcance b { font-family: var(--titulo); font-size: clamp(3.6rem, 8vw, 7rem); line-height: .9; letter-spacing: -.05em; color: var(--destaque); }
+.resumo-cases-alcance span { max-width: 26rem; opacity: .78; line-height: 1.5; }
+.resumo-cases-lista { margin-bottom: 24px; }
+.resumo-cases-lista li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--borda); }
+.resumo-cases-lista li:last-child { border-bottom: 1px solid var(--borda); }
+.resumo-cases-lista strong { font-family: var(--titulo); font-size: clamp(1.25rem, 1.7vw, 1.6rem); font-weight: 400; letter-spacing: -.02em; }
+.resumo-cases-lista span { font-size: .875rem; opacity: .7; align-self: center; text-align: right; }
+
+@media (max-width: 999px) {
+  .resumo-servicos-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .encadeamento { grid-template-columns: 1fr; gap: 0; }
+  .encadeamento li { grid-template-columns: 52px 1fr; column-gap: 18px; padding: 0 0 34px; }
+  .encadeamento li .elo-marca { grid-row: 1 / span 2; }
+  .encadeamento li:last-child { padding-bottom: 0; }
+  /* No celular a seta desce entre os círculos */
+  .elo-seta { top: 60px; bottom: 6px; left: 25px; right: auto; width: 2px; height: auto; }
+  .elo-seta::before { inset: 0 0 6px 0; transform-origin: 50% 0; transform: scaleY(0); }
+  .elo-seta::after { right: auto; left: -4px; top: auto; bottom: 1px; border-top: 0; border-left: 0; border-bottom: 2px solid var(--destaque); border-right: 2px solid var(--destaque); transform: rotate(45deg) translate(-4px, -4px); }
+  @keyframes ponta-elo { to { opacity: 1; transform: rotate(45deg); } }
+  .resumo-cases { grid-template-columns: 1fr; }
+}
+@media (max-width: 699px) {
+  .resumo-cabeca { display: block; }
+  .resumo-cabeca > p { margin-top: 12px; }
+  .resumo-servicos-grade { gap: 8px; }
+  .resumo-servicos-grade a { min-height: 0; padding: 14px; }
+  .resumo-servicos-grade small { display: none; }
+}
+
+/* ---------- Serviços: nota discreta sobre tráfego (sem título) ---------- */
+.servicos-nota { padding: 0 var(--margem) clamp(40px, 7vh, 80px); max-width: calc(34em + 2 * var(--margem)); font-size: .9375rem; opacity: .7; }
+
+/* ---------- Portfólio ---------- */
+.pf-abertura { align-content: center; }
+.pf-abertura .title { font-size: clamp(3.4rem, 10vw, 9rem); }
+.pf-indice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: clamp(22px, 3vh, 32px); }
+.pf-indice a { padding: 10px 16px; border: 1px solid var(--borda); border-radius: 999px; font-size: .9375rem; text-decoration: none; transition: background-color .25s, color .25s, border-color .25s; }
+@media (hover: hover) { .pf-indice a:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); } }
+.pf-secao { scroll-margin-top: 80px; }
+.pf-cabeca { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: clamp(22px, 3vh, 36px); }
+.pf-cabeca > p { max-width: 26rem; margin-bottom: 6px; opacity: .78; line-height: 1.5; }
+
+.pf-videos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 24%); gap: 14px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.pf-video { position: relative; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 18px; background: var(--noite); scroll-snap-align: start; }
+.pf-video video, .pf-video img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .9s var(--saida); }
+.pf-video::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgb(10 20 28 / .7)); pointer-events: none; }
+.pf-video figcaption { position: absolute; z-index: 1; left: 16px; bottom: 14px; color: var(--papel); font-size: .9375rem; text-transform: capitalize; }
+@media (hover: hover) { .pf-video:hover video, .pf-video:hover img { transform: scale(1.04); } }
+
+.pf-escuro { background: var(--noite); color: var(--papel); --ink: #F7F6F2; --borda: rgb(247 246 242 / .18); --destaque: #B9C0AF; }
+.pf-marcas { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: rgb(247 246 242 / .14); border: 1px solid rgb(247 246 242 / .14); border-radius: 18px; overflow: hidden; }
+.pf-marcas li { display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 28px; background: var(--noite); transition: background-color .35s; }
+.pf-marcas img { max-width: 76%; max-height: 64%; object-fit: contain; filter: brightness(0) invert(1); opacity: .9; transition: opacity .3s, transform .5s var(--saida); }
+.pf-marca-nome { font-family: var(--titulo); font-size: clamp(1.4rem, 2vw, 1.9rem); letter-spacing: -.02em; text-align: center; line-height: 1.1; }
+@media (hover: hover) { .pf-marcas li:hover { background: #142a3d; } .pf-marcas li:hover img { transform: scale(1.05); opacity: 1; } }
+.secao:not(.is-espera) .pf-marcas li { animation: entra .7s var(--saida) calc(.2s + var(--i) * 60ms) backwards; }
+
+.pf-paletas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 16px; }
+.pf-paleta { display: grid; gap: 12px; }
+.pf-paleta h3 { font-size: 1rem; opacity: .8; }
+.pf-cores { display: flex; height: 180px; overflow: hidden; border-radius: 18px; border: 1px solid var(--borda); }
+.pf-cores button { position: relative; flex: 1; background: var(--cor); transition: flex .5s var(--saida); }
+.pf-cores button span { position: absolute; left: 12px; bottom: 10px; padding: 3px 8px; border-radius: 999px; background: rgb(247 246 242 / .92); color: #0F2131; font-size: .75rem; letter-spacing: .04em; opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .3s var(--saida); white-space: nowrap; }
+.pf-cores button:hover, .pf-cores button:focus-visible { flex: 2.2; }
+.pf-cores button:hover span, .pf-cores button:focus-visible span { opacity: 1; transform: none; }
+.pf-cores button:focus-visible { outline-offset: -4px; }
+
+.pf-paginas { columns: 4 220px; column-gap: 14px; margin-bottom: 20px; }
+.pf-pagina { break-inside: avoid; margin-bottom: 14px; overflow: hidden; border-radius: 14px; border: 1px solid var(--borda); background: var(--papel); }
+.pf-pagina img { display: block; width: 100%; height: auto; }
+.pf-pagina figcaption { padding: 10px 14px; font-size: .875rem; opacity: .75; text-transform: capitalize; }
+.pf-insta { margin-top: 8px; }
+
+@media (max-width: 699px) {
+  .pf-cabeca { display: block; }
+  .pf-cabeca > p { margin-top: 12px; }
+  .pf-videos { grid-auto-columns: 62%; }
+  .pf-paletas { grid-template-columns: 1fr; }
+  .pf-cores { height: 130px; }
+  .pf-marcas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-marcas li { padding: 18px; }
+}
+
+/* ---------- Contato: canais menores e mais limpos ---------- */
+.canais { display: flex; flex-wrap: wrap; gap: 10px; }
+.canal {
+  width: auto; gap: 12px; padding: 12px 22px 12px 14px; border-radius: 999px;
+  font-family: var(--texto); font-size: 1rem; font-weight: 500; letter-spacing: 0; line-height: 1.2;
+  border: 1px solid currentColor; background: transparent; color: var(--ink);
+  transition: background-color .3s, color .3s, border-color .3s, transform .2s var(--saida);
+}
+.canal small { display: none; }
+.canal svg { width: 22px; height: 22px; }
+.canal-whats { background: var(--papel); color: var(--noite); border-color: var(--papel); }
+.canal-insta { background: transparent; color: var(--papel); border-color: rgb(247 246 242 / .5); }
+.canal:active { transform: scale(.97); }
+@media (hover: hover) {
+  .canal:hover { background: var(--papel); color: var(--noite); border-color: var(--papel); }
+  .canal-whats:hover { background: transparent; color: var(--papel); }
+}
+@media (max-width: 999px) { .canal { padding: 11px 18px 11px 12px; font-size: .9375rem; } }
+
+/* ---------- Menu do celular: Área do cliente em linha, centralizada ---------- */
+@media (max-width: 999px) {
+  .menu a.menu-cliente { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 20px; margin: 4px 0 14px; font-size: 1rem; border-top: 0; }
+  .menu a.menu-cliente svg, .menu a.menu-cliente .avatar { flex: none; }
+  .menu a.menu-cliente + a { border-top: 0; }
+}

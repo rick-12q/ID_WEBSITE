@@ -5,6 +5,7 @@ import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import Jornada from './components/Jornada.jsx';
 import Portfolio from './components/Portfolio.jsx';
+import PortfolioPagina from './components/PortfolioPagina.jsx';
 import Servicos from './components/Servicos.jsx';
 import Sobre from './components/Sobre.jsx';
 import Stage from './components/Stage.jsx';
@@ -18,6 +19,7 @@ const paginas = {
   servicos: Servicos,
   jornada: Jornada,
   cases: Portfolio,
+  portfolio: PortfolioPagina,
   sobre: Sobre,
   contato: Contato,
 };

@@ -4,6 +4,7 @@ import {
   ChartColumn,
   Clapperboard,
   Compass,
+  Handshake,
   LayoutDashboard,
   LayoutGrid,
   LogOut,
@@ -28,6 +29,7 @@ import { URL_SITE } from './ui.jsx';
 const MENUS = {
   admin: [
     { rotulo: 'Dashboard', icone: LayoutDashboard, para: '/admin', fim: true },
+    { rotulo: 'CRM ID', icone: Handshake, para: '/admin/crm' },
     { rotulo: 'Clientes', icone: Users, para: '/admin/clientes' },
     { rotulo: 'Cronogramas', icone: CalendarDays, para: '/admin/cronogramas' },
     { rotulo: 'Estratégias', icone: Compass, para: '/admin/estrategias' },

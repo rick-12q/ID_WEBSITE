@@ -35,6 +35,7 @@ Imagens do carrossel na página Serviços. Cada nome corresponde ao serviço exi
 - `videomaker.webp` — Videomaker.
 - `storymaker.webp` — Storymaker.
 - `identidade-visual.webp` — Identidade visual.
+- `construcao-de-sites.webp` — Construção de sites (enquanto não existir, aparece “Imagem em breve”).
 
 ## 04-Cases
 Imagens na faixa animada de fundo da página Cases:
@@ -47,3 +48,12 @@ Os SVGs atuais são artes provisórias. Para usar uma foto real, substitua o SVG
 
 ## Observação
 A imagem de compartilhamento (prévia ao enviar o link) continua em `public/og.jpg`, pois é um arquivo público usado diretamente pelo HTML. O ícone da aba do navegador fica em `public/favicon.svg` e não é uma fotografia.
+
+
+## 05-Portfolio
+Mídias da página Portfólio. Basta soltar o arquivo na pasta certa: a ordem segue o nome do arquivo (use `1-`, `2-`… na frente) e a legenda vem do nome (`2-reels-sala-sob-medida.mp4` vira “reels sala sob medida”).
+- `videos/` — vídeos `.mp4` ou `.webm` (verticais, até ~15 MB cada). Uma capa opcional com o mesmo nome em `.jpg`/`.webp`. Tocam sem som, em loop, só quando aparecem na tela. Enquanto a pasta estiver vazia, a vitrine mostra as fotos de Social Media 360, Storymaker e Videomaker.
+- `logos/` — um arquivo por marca, com o nome indicado em `src/content.js` (`portfolioPagina.marcas`): `klasik.svg`, `faro.svg`, `de-volta-a-essencia.svg`, `proengcivil.svg`, `clinica-piacitelli.svg`. SVG ou PNG transparente. Sem arquivo, aparece o nome da marca.
+- `paginas/` — posts, stories, apresentações e prints de sites (`.jpg`, `.png`, `.webp`). Enquanto estiver vazia, mostra as fotos de serviços.
+
+As paletas de cor ficam em `src/content.js`, em `portfolioPagina.paletas` (nome da marca e as cores em hexadecimal).

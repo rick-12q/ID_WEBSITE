@@ -4,6 +4,7 @@ import * as rotas from './rotas.js';
 import * as clientes from './rotas/clientes.js';
 import * as operacao from './rotas/operacao.js';
 import * as conteudo from './rotas/conteudo.js';
+import * as crm from './rotas/crm.js';
 import { aprovacoesEquipe, rotasDe } from './rotas/conteudo.js';
 import * as painel from './rotas/painel.js';
 
@@ -78,6 +79,15 @@ for (const [tipo, base] of [['conteudo', '/api/conteudos'], ['roteiro', '/api/ro
 }
 registrar('GET', '/api/aprovacoes', aprovacoesEquipe);
 registrar('GET', '/api/conteudos/:id/capa', conteudo.verCapa);
+registrar('GET', '/api/crm', crm.listar);
+registrar('POST', '/api/crm/leads', crm.criar);
+registrar('POST', '/api/crm/leads/:id', crm.editar);
+registrar('POST', '/api/crm/leads/:id/excluir', crm.excluir);
+registrar('POST', '/api/crm/leads/:id/contatos', crm.registrar);
+registrar('POST', '/api/crm/contatos/:id', crm.editarContato);
+registrar('POST', '/api/crm/contatos/:id/excluir', crm.excluirContato);
+registrar('GET', '/api/crm/contatos/:id/print', crm.verPrint);
+registrar('POST', '/api/crm/contatos/:id/print', crm.enviarPrint);
 registrar('POST', '/api/conteudos/:id/capa', conteudo.enviarCapa);
 registrar('POST', '/api/conteudos/:id/capa/remover', conteudo.removerCapa);
 registrar('GET', '/api/roteiros/:id/arquivo', conteudo.baixarArquivoRoteiro);

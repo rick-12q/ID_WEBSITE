@@ -14,6 +14,14 @@ Painel de gestão de clientes da ID, no mesmo projeto do site institucional.
 | 5 | Métricas manuais (gráfico, comparação de períodos, CSV), notificações, lembretes de compromissos | Métricas, notificações (sino), atualizações recentes |
 | 6 | Solicitações LGPD (responder), exportação dos dados de um cliente | Política de privacidade, preferências, solicitações, baixar os próprios dados |
 
+### CRM ID (28/12/2026)
+- Página **CRM ID** no menu da equipe (`/painel/admin/crm`). Só admins (Isa e Duda) acessam: RLS `is_admin()` nas três tabelas e no bucket `crm-prints`; a API devolve 403 para clientes.
+- Telas: Hoje, Vendas (Kanban com arrastar e “Mover para…” no celular), Follow-ups, Lista (busca no histórico e filtros), CS · Jornada ID e Carteira. Filtro por pessoa e preferências lembradas no navegador.
+- Automações em `src/painel/crm/regras.js` (as mesmas na tela e na /api): cadências Base fria, Reativação e Pós-proposta, fim de semana → segunda, “respondeu · preciso retornar” no topo, Ganho cria o cliente em Onboarding (renovação em 6 meses), implantação completa → Ativo, renovação em até 60 dias e volta de Renovado/Upgrade para Ativo calculadas.
+- Cada gravação confere a versão do lead (409 se outra pessoa salvou antes) e só envia os campos alterados; gravações do mesmo lead entram numa fila.
+- Prints reduzidos no navegador (1600 px, JPEG) e guardados no bucket privado `crm-prints`. Exportação CSV no navegador (31 colunas, ponto e vírgula, acentos prontos para o Excel).
+- Migração: `20261228000100_crm.sql` (aditiva).
+
 ### Ajustes de dez/2026
 - **Login**: botão “Voltar para o site” (computador e celular). O Turnstile só é pedido quando está configurado de ponta a ponta (`TURNSTILE_SITE_KEY` + `TURNSTILE_SEGREDO`, ambos em tempo de execução). Sem ele, vale a espera progressiva — ninguém fica preso numa verificação impossível.
 - **Capas dos posts**: a grade mostra a miniatura do próprio Drive (buscada pela /api, então o navegador do cliente não fala com o Google até apertar o play). A equipe pode trocar a capa como no Instagram: quadro escolhido do vídeo (o vídeo fica no computador, só o quadro sobe) ou imagem enviada, com ajuste do recorte da grade. Bucket privado `capas` (2 MB por imagem).
@@ -118,7 +126,7 @@ bash scripts/e2e.sh /tmp/capturas   # salva capturas de tela em /tmp/capturas
 3. **Authentication → Rate Limits**: ligar *Enable IP address forwarding* (`Sb-Forwarded-For`).
 4. **Settings → API Keys**: criar uma chave publicável e uma secreta do formato novo (`sb_publishable_…` / `sb_secret_…`).
 5. **SQL Editor**: rodar as migrações **em ordem**, uma de cada vez (todas aditivas: não apagam nada):
-   `20261217000100_fundacao.sql` (já rodada) → `20261218000100_fase2_clientes.sql` → `20261219000100_fase3_operacao.sql` → `20261220000100_fase4_conteudo.sql` → `20261221000100_fase5_notificacoes.sql` → `20261222000100_fase6_lgpd.sql` → `20261223000100_sem_mfa.sql` → `20261224000100_capas_arquivos_consumo.sql`.
+   `20261217000100_fundacao.sql` (já rodada) → `20261218000100_fase2_clientes.sql` → `20261219000100_fase3_operacao.sql` → `20261220000100_fase4_conteudo.sql` → `20261221000100_fase5_notificacoes.sql` → `20261222000100_fase6_lgpd.sql` → `20261223000100_sem_mfa.sql` → `20261224000100_capas_arquivos_consumo.sql` → `20261228000100_crm.sql`.
    A da Fase 2 cria o bucket privado `logos` (Storage, 1 GB grátis) e as políticas dele.
 6. **Authentication → Users → Add user**: criar as contas da Duda e da Isa (cada uma define a própria senha).
 7. **SQL Editor**: `select public.promover_admin('email-da-duda', 'Duda');` e o mesmo para a Isa.

@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { hero, inicio, linkWhatsApp } from '../content.js';
+import { hero, inicio, inicioCases, inicioJornada, inicioServicos, linkWhatsApp, portfolio, servicos } from '../content.js';
 import { Link } from '../router.jsx';
 import { rotas } from '../routes.js';
 import { semMovimento } from '../stage.js';
 import { monoAll } from './logoPaths.js';
 import { Wordmark } from './Logo.jsx';
-import Segmentos from './Segmentos.jsx';
 import { Button, externo, fotos, Icon, Secao, Title } from './ui.jsx';
 
 // Fotos editáveis em /Fotos. A ordem do carrossel é definida pelo nome do arquivo.
@@ -119,7 +118,55 @@ export default function Hero() {
           </div>
         </div>
       </div>
-      <Secao><Segmentos /></Secao>
+      <Secao className="resumo resumo-servicos" aria-labelledby="resumo-servicos">
+        <div className="resumo-cabeca">
+          <Title as="h2" id="resumo-servicos" text={inicioServicos.titulo} className="title-m" />
+          <p>{inicioServicos.texto}</p>
+        </div>
+        <ul className="resumo-servicos-grade entra">
+          {servicos.lista.filter((s) => s.visivel !== false).map((s, i) => (
+            <li key={s.nome} style={{ '--i': i }}>
+              <Link to="servicos">
+                <span className="resumo-num">{String(i + 1).padStart(2, '0')}</span>
+                <strong>{s.nome}</strong>
+                <small>{s.texto}</small>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="resumo-acao entra"><Button as={Link} to="servicos" variant="linha">{inicioServicos.botao}</Button></div>
+      </Secao>
+      <Secao className="resumo resumo-jornada" aria-labelledby="resumo-jornada">
+        <div className="resumo-cabeca">
+          <Title as="h2" id="resumo-jornada" text={inicioJornada.titulo} className="title-m" />
+          <p>{inicioJornada.texto}</p>
+        </div>
+        <ol className="encadeamento entra">
+          {inicioJornada.passos.map((p, i) => (
+            <li key={p.nome} style={{ '--i': i }}>
+              <span className="elo-marca" aria-hidden="true">{i + 1}</span>
+              <h3>{p.nome}</h3>
+              <p>{p.texto}</p>
+              {i < inicioJornada.passos.length - 1 && (
+                <span className="elo-seta" aria-hidden="true" />
+              )}
+            </li>
+          ))}
+        </ol>
+        <div className="resumo-acao entra"><Button as={Link} to="jornada" variant="linha">{inicioJornada.botao}</Button></div>
+      </Secao>
+      <Secao className="resumo resumo-cases" aria-labelledby="resumo-cases">
+        <div className="resumo-cases-numero">
+          <Title as="h2" id="resumo-cases" text={inicioCases.titulo} className="title-m" />
+          <p className="resumo-cases-alcance entra"><b>+{portfolio.destaque.depois} mil</b><span>{portfolio.destaque.legenda}</span></p>
+        </div>
+        <div className="entra">
+          <ul className="resumo-cases-lista">
+            {portfolio.cases.map((c) => <li key={c.cliente}><strong>{c.cliente}</strong><span>{c.segmento}</span></li>)}
+          </ul>
+          <Button as={Link} to="cases" variant="linha">{inicioCases.botao}</Button>
+        </div>
+      </Secao>
       <Secao className="duas inicio">
         {fotos.dupla && <div className="inicio-foto">
           <img src={fotos.dupla} alt="Duda e Isa conversando sobre peças da ID espalhadas no chão do estúdio" width="1200" height="1409" loading="lazy" />
