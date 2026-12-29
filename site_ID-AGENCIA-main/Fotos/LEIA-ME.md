@@ -51,9 +51,13 @@ A imagem de compartilhamento (prévia ao enviar o link) continua em `public/og.j
 
 
 ## 05-Portfolio
-Mídias da página Portfólio. Basta soltar o arquivo na pasta certa: a ordem segue o nome do arquivo (use `1-`, `2-`… na frente) e a legenda vem do nome (`2-reels-sala-sob-medida.mp4` vira “reels sala sob medida”).
-- `videos/` — vídeos `.mp4` ou `.webm` (verticais, até ~15 MB cada). Uma capa opcional com o mesmo nome em `.jpg`/`.webp`. Tocam sem som, em loop, só quando aparecem na tela. Enquanto a pasta estiver vazia, a vitrine mostra as fotos de Social Media 360, Storymaker e Videomaker.
-- `logos/` — um arquivo por marca, com o nome indicado em `src/content.js` (`portfolioPagina.marcas`): `klasik.svg`, `faro.svg`, `de-volta-a-essencia.svg`, `proengcivil.svg`, `clinica-piacitelli.svg`. SVG ou PNG transparente. Sem arquivo, aparece o nome da marca.
-- `paginas/` — posts, stories, apresentações e prints de sites (`.jpg`, `.png`, `.webp`). Enquanto estiver vazia, mostra as fotos de serviços.
+Mídias da página Portfólio (o mesmo conteúdo do portfólio no Canva). Cada bloco da página lê uma pasta; a ordem segue o nome do arquivo (`1`, `2`, `3`…). Para trocar, substitua o arquivo mantendo o nome; para acrescentar, use o próximo número.
+- `equipe/` — fotos das sócias: `duda.webp` e `isa.webp`.
+- `perfis/` — prints de perfis no Instagram, formato de celular (Gestão de redes sociais).
+- `logos/` — logos transparentes, com o nome indicado em `src/content.js` (`portfolioPagina.projetos.marcas`). Sem arquivo, aparece o nome da marca em letras.
+- `design/` — posts (Design gráfico). `carrosseis/` — faixas de carrossel, largas.
+- `videos/` — vídeos do Videomaker (`.mp4`, verticais, até ~10 MB). Capa opcional com o mesmo nome em `.jpg`.
+- `stories/` — vídeos do Storymaker, mesmo esquema.
+- `resultados/` — `visualizacoes-1.webp`… (anéis de visualizações) e `reels-1.webp`… (prints de reels).
 
-As paletas de cor ficam em `src/content.js`, em `portfolioPagina.paletas` (nome da marca e as cores em hexadecimal).
+Os textos da página ficam em `src/content.js`, em `portfolioPagina`.

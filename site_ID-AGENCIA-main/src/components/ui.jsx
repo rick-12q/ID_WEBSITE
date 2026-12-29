@@ -82,6 +82,8 @@ const tracos = {
   pausa: <path d="M9 5v14M15 5v14" />,
   tocar: <path d="M8 5l11 7-11 7z" />,
   proximo: <path d="M5 12h14M13 6l6 6-6 6" />,
+  som: <path d="M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" />,
+  mudo: <path d="M4 9v6h4l5 4V5L8 9H4zM17 9.5l5 5M22 9.5l-5 5" />,
 };
 const cheios = {
   // A estrela do logo

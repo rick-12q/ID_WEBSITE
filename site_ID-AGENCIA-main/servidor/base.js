@@ -35,6 +35,12 @@ export function respostaDeErro(falha) {
     if (falha.codigo === '23505') return erro(409, 'duplicado', 'Já existe um registro igual.');
     if (falha.codigo === '23503') return erro(409, 'vinculado', 'Há registros ligados a este item.');
     if (falha.codigo === 'PGRST116') return erro(404, 'nao_encontrado', 'Não encontrado.');
+    // Tabela que ainda não existe no banco: falta rodar uma migração no SQL Editor do Supabase.
+    if (falha.codigo === 'PGRST205' || falha.codigo === '42P01') {
+      const tabela = /'public\.([a-z_]+)'/.exec(falha.message || '')?.[1] || '';
+      const migracao = tabela.startsWith('crm_') ? ' (20261228000100_crm.sql)' : '';
+      return erro(503, 'migracao_pendente', `O banco ainda não tem esta parte da plataforma. Rode a migração mais recente no SQL Editor do Supabase${migracao} e recarregue.`);
+    }
     if (falha.codigo === '23514' || falha.codigo === '22P02' || falha.codigo === '22023' || falha.codigo === '22001') {
       return erro(400, 'validacao', 'Algum dado está fora do formato aceito.');
     }

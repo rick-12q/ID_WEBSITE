@@ -147,30 +147,57 @@ export const portfolio = {
   ],
 };
 
-// Página Portfólio. As mídias entram sozinhas pela pasta Fotos/05-Portfolio (veja Fotos/LEIA-ME.md).
+// Página Portfólio (o mesmo conteúdo do portfólio da ID no Canva).
+// As mídias ficam em Fotos/05-Portfolio, uma pasta por bloco (veja Fotos/LEIA-ME.md).
 export const portfolioPagina = {
   titulo: 'Portfólio *2026*',
-  texto:
-    'Toda marca tem uma identidade única, mas nem sempre consegue comunicar isso do jeito certo. Aqui está um pouco do que a gente construiu com estratégia, conteúdo e audiovisual.',
-  secoes: {
-    videos: { titulo: 'Vídeos que *conectam*', texto: 'Captação, direção e edição para redes sociais, eventos e ações de marca.' },
-    marcas: { titulo: 'Marcas com *identidade*', texto: 'Identidades visuais completas, do logo à aplicação.' },
-    paletas: { titulo: 'Cores com *intenção*', texto: 'Paletas que sustentam o posicionamento de cada marca.' },
-    paginas: { titulo: 'Design que *posiciona*', texto: 'Posts, stories, apresentações, materiais institucionais e sites.' },
+  sobre:
+    'A ID nasceu da ideia de que toda marca tem uma identidade única, mas nem sempre ela consegue comunicar isso da forma certa. Somos uma agência focada em posicionamento de marcas por meio de estratégia, conteúdo e audiovisual. Mais do que gerenciar redes sociais, ajudamos empresas e profissionais a construírem uma presença que reflita quem realmente são, fortalecendo percepção, autoridade e conexão com o público. Nosso objetivo é transformar negócios em marcas que sejam lembradas.',
+  cabeca: {
+    titulo: 'A cabeça de *tudo*',
+    pessoas: [
+      { nome: 'Duda Guimarães', instagram: '_duda_guimaraes', arquivo: 'duda' },
+      { nome: 'Isabela Kozaka', instagram: 'isabelakozaka', arquivo: 'isa' },
+    ],
   },
-  // Nome da marca e o arquivo do logo em Fotos/05-Portfolio/logos (sem extensão). Sem arquivo, aparece o nome.
-  marcas: [
-    { nome: 'Klasik', arquivo: 'klasik' },
-    { nome: 'Faro', arquivo: 'faro' },
-    { nome: 'De Volta à Essência', arquivo: 'de-volta-a-essencia' },
-    { nome: 'Proengcivil', arquivo: 'proengcivil' },
-    { nome: 'Clínica Piacitelli', arquivo: 'clinica-piacitelli' },
-  ],
-  // Paletas: nome da marca e as cores em hexadecimal, da principal para a de apoio.
-  paletas: [
-    { marca: 'ID Agência Identidade', cores: ['#18334B', '#566746', '#F7F6F2', '#0F2131', '#2B3524'] },
-  ],
-  instagram: 'Mais trabalhos no Instagram',
+  redes: {
+    titulo: 'Nós podemos direcionar a sua *marca!*',
+    subtitulo: 'Gestão de redes sociais',
+    texto:
+      'Nossa gestão vai além das redes sociais. Trabalhamos o posicionamento da marca por meio de estratégia, conteúdo e audiovisual, alinhando comunicação, identidade e presença digital para gerar mais autoridade, conexão e reconhecimento.',
+  },
+  projetos: {
+    titulo: '#Nossos *projetos*',
+    // arquivo = logo em Fotos/05-Portfolio/logos (sem extensão). Sem arquivo, o nome aparece em letras.
+    marcas: [
+      { nome: 'De Volta à Essência' },
+      { nome: 'Clínica Piacitelli', detalhe: 'Odontologia & Estética' },
+      { nome: 'Duda Guimarães', arquivo: 'duda-guimaraes' },
+      { nome: 'Faro', arquivo: 'faro' },
+      { nome: 'Casa Lúmen', arquivo: 'casa-lumen' },
+      { nome: 'Klasik', arquivo: 'klasik' },
+    ],
+  },
+  design: {
+    titulo: 'Design *gráfico*',
+    texto:
+      'Desenvolvemos materiais gráficos que fortalecem a identidade e a percepção da sua marca. Criamos posts, stories, apresentações, materiais institucionais e identidades visuais completas, com uma comunicação consistente, profissional e alinhada ao posicionamento do negócio.',
+  },
+  videomaker: {
+    titulo: '*Video*maker',
+    texto:
+      'Produzimos conteúdos audiovisuais para redes sociais, eventos e ações de marca. Fazemos a captação, a direção e a edição, transformando momentos, projetos e histórias em vídeos que fortalecem a presença da marca e geram conexão com o público.',
+  },
+  storymaker: {
+    titulo: 'Real time *storymaker*',
+    texto:
+      'O StoryMaker é a cobertura de conteúdo em tempo real. Acompanhamos eventos, ações e lançamentos, registrando e publicando stories estratégicos durante toda a experiência, e entregamos um vídeo resumo com os melhores momentos.',
+  },
+  resultados: {
+    titulo: 'Ótimos *resultados*',
+    perfis: ['crismartyama', 'andreiarocha_ar'],
+  },
+  frase: { texto: 'A criatividade é a arte de conectar *ideias.*', autor: 'Steve Jobs' },
 };
 
 export const sobre = {
