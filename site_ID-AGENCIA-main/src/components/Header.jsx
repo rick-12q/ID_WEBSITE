@@ -117,10 +117,10 @@ export default function Header({ path, menu, setMenu }) {
         ))}
         <div className="menu-contato">
           <a href={linkWhatsApp()} {...externo}>
-            <Icon name="whatsapp" size={20} /> WhatsApp
+            <Icon name="whatsapp" size={17} /><span>WhatsApp</span>
           </a>
           <a href={linkInstagram} {...externo}>
-            <Icon name="instagram" size={20} /> @{contato.instagram}
+            <Icon name="instagram" size={17} /><span>Instagram</span>
           </a>
         </div>
       </nav>
