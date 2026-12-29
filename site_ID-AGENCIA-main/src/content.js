@@ -153,13 +153,6 @@ export const portfolioPagina = {
   titulo: 'Portfólio *2026*',
   sobre:
     'A ID nasceu da ideia de que toda marca tem uma identidade única, mas nem sempre ela consegue comunicar isso da forma certa. Somos uma agência focada em posicionamento de marcas por meio de estratégia, conteúdo e audiovisual. Mais do que gerenciar redes sociais, ajudamos empresas e profissionais a construírem uma presença que reflita quem realmente são, fortalecendo percepção, autoridade e conexão com o público. Nosso objetivo é transformar negócios em marcas que sejam lembradas.',
-  cabeca: {
-    titulo: 'A cabeça de *tudo*',
-    pessoas: [
-      { nome: 'Duda Guimarães', instagram: '_duda_guimaraes', arquivo: 'duda' },
-      { nome: 'Isabela Kozaka', instagram: 'isabelakozaka', arquivo: 'isa' },
-    ],
-  },
   redes: {
     titulo: 'Nós podemos direcionar a sua *marca!*',
     subtitulo: 'Gestão de redes sociais',

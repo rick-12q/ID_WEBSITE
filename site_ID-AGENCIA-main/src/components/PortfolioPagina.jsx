@@ -9,7 +9,6 @@ const ler = (imagens) =>
     .sort(([a], [b]) => a.localeCompare(b, 'pt-BR', { numeric: true }))
     .map(([caminho, url]) => ({ url, nome: caminho.split('/').pop().replace(/\.[^.]+$/, '') }));
 const porNome = (lista) => Object.fromEntries(lista.map((x) => [x.nome, x.url]));
-const equipe = porNome(ler(import.meta.glob('../../Fotos/05-Portfolio/equipe/*.{webp,jpg,jpeg,png}', { eager: true, query: '?url', import: 'default' })));
 const perfis = ler(import.meta.glob('../../Fotos/05-Portfolio/perfis/*.{webp,jpg,jpeg,png}', { eager: true, query: '?url', import: 'default' }));
 const logos = porNome(ler(import.meta.glob('../../Fotos/05-Portfolio/logos/*.{webp,svg,png}', { eager: true, query: '?url', import: 'default' })));
 const design = ler(import.meta.glob('../../Fotos/05-Portfolio/design/*.{webp,jpg,jpeg,png}', { eager: true, query: '?url', import: 'default' }));
@@ -24,36 +23,134 @@ const reels = resultados.filter((r) => r.nome.startsWith('reels'));
 const ALT_ANEIS = ['115.270 visualizações', '37.726 visualizações'];
 const ALT_REELS = ['Reels com 476 mil visualizações', 'Reels com 201 mil visualizações', 'Reels com 173 mil visualizações'];
 
-// Vídeo vertical: toca sem som quando aparece na tela e pausa ao sair. O botão liga o som.
-function Video({ url, capa, rotulo, classe = '' }) {
+// Só um vídeo toca por vez na página.
+let tocando = null;
+
+// Vídeo vertical: carrega e toca ao passar o mouse (computador) ou ao tocar (celular). O botão liga o som.
+function Video({ url, capa, rotulo }) {
   const ref = useRef(null);
+  const [estado, setEstado] = useState('parado'); // parado | carregando | tocando
   const [som, setSom] = useState(false);
-  const parado = semMovimento();
+
+  const tocar = () => {
+    const el = ref.current;
+    if (!el) return;
+    if (tocando && tocando !== el) tocando.pause();
+    tocando = el;
+    if (el.readyState < 3) setEstado('carregando');
+    el.play().catch(() => setEstado('parado'));
+  };
+  const pausar = () => ref.current?.pause();
+  const mouse = (e) => e.pointerType === 'mouse';
+
+  return (
+    <figure
+      className={`pf-video is-${estado}`}
+      onPointerEnter={(e) => mouse(e) && tocar()}
+      onPointerLeave={(e) => mouse(e) && pausar()}
+    >
+      <video
+        ref={ref}
+        src={url}
+        poster={capa}
+        muted={!som}
+        loop
+        playsInline
+        preload="none"
+        aria-label={rotulo}
+        onPlaying={() => setEstado('tocando')}
+        onWaiting={() => setEstado('carregando')}
+        onPause={() => setEstado('parado')}
+      />
+      <button
+        type="button"
+        className="pf-play"
+        aria-label={estado === 'tocando' ? `Pausar: ${rotulo}` : `Tocar: ${rotulo}`}
+        onClick={() => (ref.current?.paused ? tocar() : pausar())}
+      >
+        <span className="pf-play-icone"><Icon name={estado === 'tocando' ? 'pausa' : 'tocar'} size={22} /></span>
+      </button>
+      <button
+        type="button"
+        className="pf-som"
+        aria-pressed={som}
+        aria-label={som ? 'Desligar o som' : 'Ligar o som'}
+        onClick={() => {
+          setSom((v) => !v);
+          tocar();
+        }}
+      >
+        <Icon name={som ? 'som' : 'mudo'} size={18} />
+      </button>
+    </figure>
+  );
+}
+
+// Trilho horizontal: rola com o dedo, arrastando com o mouse ou pelas setas.
+function Trilho({ className, children }) {
+  const ref = useRef(null);
+  const [pontas, setPontas] = useState({ inicio: true, fim: false });
+  const arrasto = useRef(null);
+
   useEffect(() => {
     const el = ref.current;
-    if (!el || parado) return undefined;
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? el.play().catch(() => {}) : el.pause()), { threshold: 0.4 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [parado]);
+    if (!el) return undefined;
+    const medir = () => setPontas({ inicio: el.scrollLeft < 8, fim: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
+    medir();
+    el.addEventListener('scroll', medir, { passive: true });
+    window.addEventListener('resize', medir);
+    return () => {
+      el.removeEventListener('scroll', medir);
+      window.removeEventListener('resize', medir);
+    };
+  }, []);
+
+  const passo = (dir) => {
+    const el = ref.current;
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: semMovimento() ? 'auto' : 'smooth' });
+  };
+
   return (
-    <figure className={`pf-video ${classe}`}>
-      <video ref={ref} src={url} poster={capa} muted={!som} loop playsInline preload="none" aria-label={rotulo} controls={parado} />
-      {!parado && (
-        <button
-          type="button"
-          className="pf-som"
-          aria-pressed={som}
-          aria-label={som ? 'Desligar o som' : 'Ligar o som'}
-          onClick={() => {
-            setSom((v) => !v);
-            ref.current?.play().catch(() => {});
-          }}
-        >
-          <Icon name={som ? 'som' : 'mudo'} size={18} />
-        </button>
-      )}
-    </figure>
+    <div className="pf-trilho">
+      <div
+        ref={ref}
+        className={className}
+        onPointerDown={(e) => {
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          arrasto.current = { x: e.clientX, inicio: ref.current.scrollLeft, moveu: false };
+        }}
+        onPointerMove={(e) => {
+          const a = arrasto.current;
+          if (!a) return;
+          const dx = e.clientX - a.x;
+          if (!a.moveu && Math.abs(dx) > 6) {
+            a.moveu = true;
+            ref.current.classList.add('is-arrastando');
+          }
+          if (a.moveu) ref.current.scrollLeft = a.inicio - dx;
+        }}
+        onPointerUp={() => {
+          ref.current.classList.remove('is-arrastando');
+          setTimeout(() => (arrasto.current = null), 0);
+        }}
+        onPointerLeave={() => {
+          ref.current.classList.remove('is-arrastando');
+          arrasto.current = null;
+        }}
+        onClickCapture={(e) => {
+          if (arrasto.current?.moveu) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
+      >
+        {children}
+      </div>
+      <div className="pf-setas">
+        <button type="button" onClick={() => passo(-1)} disabled={pontas.inicio} aria-label="Vídeos anteriores"><Icon name="anterior" size={20} /></button>
+        <button type="button" onClick={() => passo(1)} disabled={pontas.fim} aria-label="Próximos vídeos"><Icon name="proximo" size={20} /></button>
+      </div>
+    </div>
   );
 }
 
@@ -83,21 +180,6 @@ export default function PortfolioPagina() {
           <p className="corrido entra">{p.sobre}</p>
         </div>
       </div>
-
-      <Secao className="pf-secao">
-        <Cabeca titulo={p.cabeca.titulo} />
-        <div className="pf-socias entra">
-          {p.cabeca.pessoas.map((s, i) => (
-            <figure key={s.nome} style={{ '--i': i }}>
-              {equipe[s.arquivo] && <img src={equipe[s.arquivo]} alt={s.nome} loading="lazy" />}
-              <figcaption>
-                <strong>{s.nome}</strong>
-                {arroba(s.instagram)}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </Secao>
 
       <Secao className="pf-secao">
         <Cabeca titulo={p.redes.titulo} kicker={p.redes.subtitulo} texto={p.redes.texto} />
@@ -146,9 +228,9 @@ export default function PortfolioPagina() {
 
       <Secao className="pf-secao pf-escuro">
         <Cabeca titulo={p.videomaker.titulo} texto={p.videomaker.texto} />
-        <div className="pf-videos entra">
+        <Trilho className="pf-videos entra">
           {videos.map((v, i) => <Video key={v.nome} url={v.url} capa={capasVideos[v.nome]} rotulo={`Vídeo produzido pela ID (${i + 1})`} />)}
-        </div>
+        </Trilho>
       </Secao>
 
       <Secao className="pf-secao">

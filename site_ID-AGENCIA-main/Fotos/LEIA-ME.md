@@ -52,7 +52,6 @@ A imagem de compartilhamento (prévia ao enviar o link) continua em `public/og.j
 
 ## 05-Portfolio
 Mídias da página Portfólio (o mesmo conteúdo do portfólio no Canva). Cada bloco da página lê uma pasta; a ordem segue o nome do arquivo (`1`, `2`, `3`…). Para trocar, substitua o arquivo mantendo o nome; para acrescentar, use o próximo número.
-- `equipe/` — fotos das sócias: `duda.webp` e `isa.webp`.
 - `perfis/` — prints de perfis no Instagram, formato de celular (Gestão de redes sociais).
 - `logos/` — logos transparentes, com o nome indicado em `src/content.js` (`portfolioPagina.projetos.marcas`). Sem arquivo, aparece o nome da marca em letras.
 - `design/` — posts (Design gráfico). `carrosseis/` — faixas de carrossel, largas.
